@@ -29,16 +29,27 @@ def bench_plan(
     column: int = 1,
     plate: int = 1,
     controls: bool = True,
+    rnd=None,
+    control_column: int = 12,
 ) -> pd.DataFrame:
-    """The batch of conditions for one round, as a plate map."""
-    if not campaign.rounds:
-        raise RuntimeError("no rounds yet -- propose and observe first")
-    r = campaign.rounds[(round_number or len(campaign.rounds)) - 1]
+    """The batch of conditions for one round, as a plate map.
+
+    ``rnd`` plans a round object directly, which is how a batch that has not been
+    run yet gets a plate map: see ``Campaign.pending_round``.
+    """
+    if rnd is None:
+        if not campaign.rounds:
+            raise RuntimeError("no rounds yet -- propose and observe first")
+        rnd = campaign.rounds[(round_number or len(campaign.rounds)) - 1]
+    r = rnd
 
     n = len(r.idx)
-    # Controls take the last two wells of the column, so leave room for them.
-    usable = len(ROWS) - (2 if controls else 0)
-    wells = well_names(n, column=column, rows=ROWS[:usable])
+    # Controls get their own column, not the last two wells of this one. Taking two
+    # rows out of the sample column makes a batch of 8 span two columns, and then
+    # round 2 (A2-F2, A3, B3) and round 3 (A3-F3, ...) both claim A3 -- two different
+    # conditions pipetted into one well. A batch of 8 is a plate column, which is the
+    # whole reason batching exists here.
+    wells = well_names(n, column=column, rows=ROWS)
 
     rows = []
     for k, i in enumerate(r.idx):
@@ -57,8 +68,8 @@ def bench_plan(
         )
     if controls:
         for well, kind, label in (
-            (f"{ROWS[-2]}{column}", "neg", "negative control (blank)"),
-            (f"{ROWS[-1]}{column}", "pos", "positive control (reference)"),
+            (f"{ROWS[-2]}{control_column}", "neg", "negative control (blank)"),
+            (f"{ROWS[-1]}{control_column}", "pos", "positive control (reference)"),
         ):
             rows.append(
                 {
@@ -83,7 +94,8 @@ def printable(plan: pd.DataFrame, objective: str = "objective") -> str:
     var_cols = [c for c in plan.columns if c not in skip]
     stamp = pd.Timestamp.now().strftime("%H:%M, %b %d")
 
-    cols = sorted({int(w[1:]) for w in plan["well"]})
+    samples_only = plan[plan["role"] == "sample"]
+    cols = sorted({int(w[1:]) for w in samples_only["well"]})
     where = f"Column {cols[0]}" if len(cols) == 1 else f"Columns {cols[0]}-{cols[-1]}"
     head = f"ROUND {int(meta['round'])} — Plate {int(meta['plate'])}, {where}"
     lines = [f"{head:<38} Generated {stamp}", "─" * 62]

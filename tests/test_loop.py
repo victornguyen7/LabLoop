@@ -155,6 +155,25 @@ def test_bench_plan_carries_controls(space: ConditionSpace) -> None:
     assert plan.loc[plan["role"] == "sample", "well"].tolist() == [f"{r}3" for r in "ABCDEF"]
     assert "temperature" in plan.columns
     assert "Controls:" in printable(plan, objective="yield")
+    # Controls live in their own column, away from the samples.
+    assert plan.loc[plan["role"] != "sample", "well"].tolist() == ["G12", "H12"]
+
+
+def test_a_full_batch_is_exactly_one_plate_column(space: ConditionSpace) -> None:
+    """Controls used to take the last two wells of the sample column, so a batch of
+    8 spilled into the next one: round 2 took A2-F2 plus A3, B3, and round 3 then
+    claimed A3 again -- two different conditions pipetted into one well."""
+    oracle = DatasetOracle(np.random.default_rng(9).random(len(space)), seed=9)
+    c = Campaign(space, oracle, batch_size=8, seed=9)
+    c.run(3)
+
+    used: list[str] = []
+    for n in (1, 2, 3):
+        plan = bench_plan(c, round_number=n, column=n)
+        wells = plan.loc[plan["role"] == "sample", "well"].tolist()
+        assert wells == [f"{r}{n}" for r in "ABCDEFGH"]
+        used += wells
+    assert len(used) == len(set(used))
 
 
 def test_history_is_auditable(space: ConditionSpace) -> None:

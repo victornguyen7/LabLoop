@@ -79,6 +79,34 @@ body {
   .tnum {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Form inputs. Entering results is the main thing a scientist does here, so the
+     fields are full size and the focus ring is the global one rather than none. */
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: 0.375rem;
+    background: var(--color-paper);
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+
+  .field:hover {
+    border-color: var(--color-forest);
+  }
+
+  /* A result field: monospace and tabular, because a column of yields is read down
+     the digits, not across the words. */
+  .field-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 }
 
 :focus-visible {

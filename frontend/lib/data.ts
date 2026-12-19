@@ -1,19 +1,14 @@
-import campaignJson from "@/public/data/campaign.json";
 import benchmarkJson from "@/public/data/benchmark.json";
 import noiseJson from "@/public/data/noise.json";
 
-import type { BenchmarkData, CampaignData, NoiseData } from "./types";
+import type { BenchmarkData, NoiseData } from "./types";
 
-/* Both datasets are produced by `uv run python scripts/export_ui_data.py` and
- * imported statically, so the demo runs with no backend process.
+/* The benchmark and the noise study, produced by `uv run labloop-benchmark` via
+ * `scripts/export_ui_data.py`. These are static on purpose: a 20-seed sweep over a
+ * sealed published dataset is a finished result, not live state.
  *
- * To put it on a live Python service later, this is the only file that changes:
- * swap the import for `await fetch(`${API}/campaign`).then(r => r.json())`. The
- * accessors are already async so no caller has to move. */
-
-export async function getCampaign(): Promise<CampaignData> {
-  return campaignJson as unknown as CampaignData;
-}
+ * A scientist's own runs are the opposite and go through `lib/api.ts` to the Python
+ * server, because they change every time a plate comes back. */
 
 export async function getBenchmark(): Promise<BenchmarkData> {
   return benchmarkJson as unknown as BenchmarkData;

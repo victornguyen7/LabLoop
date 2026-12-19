@@ -21,10 +21,16 @@ export function PlateMap({
   wells,
   controlColumn = 12,
   unit = "%",
+  min = 0,
+  max = 100,
 }: {
   wells: Well[];
   controlColumn?: number;
   unit?: string;
+  /** The objective's own range. A yield is 0-100; an impurity may be 0-5, and
+   *  shading that against 0-100 renders every well the same pale colour. */
+  min?: number;
+  max?: number;
 }) {
   const byWell = new Map(wells.map((w) => [w.well, w]));
   const neg = `G${controlColumn}`;
@@ -51,10 +57,10 @@ export function PlateMap({
               const isNeg = id === neg;
               const isPos = id === pos;
               const value = w?.measured ?? null;
-              const step = value === null ? 0 : scaleStep(value, 0, 100);
+              const step = value === null ? 0 : scaleStep(value, min, max);
 
               let bg = "transparent";
-              if (w && value !== null) bg = scaleColour(value, 0, 100);
+              if (w && value !== null) bg = scaleColour(value, min, max);
               else if (isNeg) bg = "var(--color-paper-2)";
               else if (isPos) bg = "var(--color-sage)";
 
@@ -85,7 +91,15 @@ export function PlateMap({
                     fontFamily: "var(--font-mono)",
                   }}
                 >
-                  {isNeg ? "–" : isPos ? "+" : value !== null ? Math.round(value) : ""}
+                  {isNeg
+                    ? "–"
+                    : isPos
+                      ? "+"
+                      : value !== null
+                        ? Math.abs(value) >= 10
+                          ? Math.round(value)
+                          : value.toFixed(1)
+                        : ""}
                 </div>
               );
             })}
@@ -97,7 +111,10 @@ export function PlateMap({
         <span className="label label-muted">
           <span className="text-flag">◯</span> this round
         </span>
-        <span className="label label-muted">◯ measured (shaded by {unit} yield)</span>
+        <span className="label label-muted">
+          ◯ measured (shaded {fmt(min, 0)}–{fmt(max, 0)}
+          {unit})
+        </span>
         <span className="label label-muted">– negative control · + positive control</span>
       </div>
     </div>

@@ -14,8 +14,8 @@
    "noiseSd": 0.0,
    "policies": {
     "labloop": {
-     "reported": 99.039,
-     "actual": 99.039,
+     "reported": 99.288,
+     "actual": 99.288,
      "overstatement": 0.0,
      "impossible": 0
     },
@@ -26,16 +26,16 @@
      "impossible": 0
     }
    },
-   "advantage": 6.149
+   "advantage": 6.399
   },
   {
    "noiseSd": 2.0,
    "policies": {
     "labloop": {
-     "reported": 100.911,
-     "actual": 98.732,
-     "overstatement": 2.178,
-     "impossible": 14
+     "reported": 99.789,
+     "actual": 97.835,
+     "overstatement": 1.954,
+     "impossible": 9
     },
     "random": {
      "reported": 94.522,
@@ -44,16 +44,16 @@
      "impossible": 2
     }
    },
-   "advantage": 6.289
+   "advantage": 5.393
   },
   {
    "noiseSd": 5.0,
    "policies": {
     "labloop": {
-     "reported": 104.361,
-     "actual": 97.284,
-     "overstatement": 7.076,
-     "impossible": 19
+     "reported": 103.257,
+     "actual": 96.087,
+     "overstatement": 7.17,
+     "impossible": 18
     },
     "random": {
      "reported": 97.879,
@@ -62,15 +62,15 @@
      "impossible": 9
     }
    },
-   "advantage": 5.607
+   "advantage": 4.409
   },
   {
    "noiseSd": 10.0,
    "policies": {
     "labloop": {
-     "reported": 110.759,
-     "actual": 94.197,
-     "overstatement": 16.561,
+     "reported": 111.305,
+     "actual": 94.639,
+     "overstatement": 16.666,
      "impossible": 19
     },
     "random": {
@@ -80,15 +80,15 @@
      "impossible": 13
     }
    },
-   "advantage": 3.205
+   "advantage": 3.647
   },
   {
    "noiseSd": 20.0,
    "policies": {
     "labloop": {
-     "reported": 130.205,
-     "actual": 90.652,
-     "overstatement": 39.553,
+     "reported": 127.23,
+     "actual": 84.202,
+     "overstatement": 43.027,
      "impossible": 20
     },
     "random": {
@@ -98,7 +98,7 @@
      "impossible": 19
     }
    },
-   "advantage": 4.142
+   "advantage": -2.308
   }
  ]
 }

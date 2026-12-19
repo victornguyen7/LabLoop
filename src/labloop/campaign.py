@@ -89,6 +89,25 @@ class Campaign:
         self._pending = None
         return rnd
 
+    def pending_round(self) -> Round:
+        """The proposed batch as a round with no results yet -- what goes to the bench.
+
+        Deliberately not appended to the history. Nothing happened until results
+        come back, and a plan sitting in the history as though it had been run is
+        the one thing an audit trail must never show.
+        """
+        if self._pending is None:
+            raise RuntimeError("nothing proposed yet -- call propose() first")
+        mu, sd = self._pending.predicted()
+        return Round(
+            len(self.rounds) + 1,
+            np.asarray(self._pending.idx),
+            mu,
+            sd,
+            None,
+            self._pending.reason,
+        )
+
     def step(self, batch_size: int | None = None) -> Round:
         """One full round, for automated oracles."""
         return self.observe(self.propose(batch_size))

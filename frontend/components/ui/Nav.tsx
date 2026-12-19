@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Overview" },
-  { href: "/setup", label: "Define run" },
+  { href: "/setup", label: "New run" },
   { href: "/bench", label: "Bench" },
-  { href: "/replay", label: "Replay" },
-  { href: "/compare", label: "Compare" },
+  { href: "/history", label: "History" },
+  { href: "/compare", label: "Benchmark" },
 ];
 
 export function Nav() {

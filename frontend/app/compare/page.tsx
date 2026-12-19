@@ -1,8 +1,8 @@
-import { getBenchmark, getCampaign, getNoise } from "@/lib/data";
+import { getBenchmark, getNoise } from "@/lib/data";
 
 import { CompareView } from "./CompareView";
 
 export default async function ComparePage() {
-  const [b, c, n] = await Promise.all([getBenchmark(), getCampaign(), getNoise()]);
-  return <CompareView b={b} c={c} n={n} />;
+  const [b, n] = await Promise.all([getBenchmark(), getNoise()]);
+  return <CompareView b={b} n={n} />;
 }

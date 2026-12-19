@@ -220,20 +220,26 @@ From `uv run python -m labloop.benchmark`, 20 seeds, 80 experiments, batch 8.
 
 | policy | best yield | reached ≤5% of optimum | median experiments to target |
 | --- | --- | --- | --- |
-| **labloop** | **99.0 ± 1.6** | **19/20** | **34** |
-| greedy | 97.6 ± 3.6 | 17/20 | 40 |
+| **labloop** | **99.3 ± 1.4** | **20/20** | 28 |
+| greedy | 97.9 ± 3.4 | 16/20 | **26** |
 | random | 92.9 ± 5.4 | 9/20 | >80 |
 
-> Found a condition within 5% of the global optimum in a median of 34 experiments
-> (19/20 seeds). A full factorial screen is 3,955 reactions — a **99.1% reduction**.
+> Found a condition within 5% of the global optimum in a median of 28 experiments
+> (20/20 seeds). A full factorial screen is 3,955 reactions — a **99.3% reduction**.
 
-**Pfizer Suzuki–Miyaura** — 5,760 conditions: median 26 experiments, 20/20 seeds,
-**99.5% reduction**. But **labloop 99.17 ± 0.85 ties greedy 99.16 ± 0.90.** Only random
-trails. Report it that way.
+Read the last two columns together, and say this before a judge finds it: greedy's
+median is two experiments faster and it **fails outright on 4 seeds in 20**. You get
+one campaign at a bench, not twenty, so reliability is the column that matters.
+
+**Pfizer Suzuki–Miyaura** — 5,760 conditions: median 25 experiments, 20/20 seeds,
+**99.6% reduction**. But **greedy ties labloop** (99.10 ± 0.96 against 99.07 ± 0.90,
+both 20/20). Only random trails. Report it that way.
 
 **Assay quality (Z-prime)** — same 3,955-condition space, simulated control
-replicates: labloop **0.876 ± 0.024**, 19/20 seeds, median **19 experiments**; greedy
-0.868, 17/20; random 0.850, 16/20. Say unprompted that the readout is simulated —
+replicates: **greedy 0.876, 19/20 wins this one**; labloop 0.873, 18/20, but gets
+there sooner (median 17 against 20); random 0.850, 16/20. Volunteer the loss — on a
+surface where signal and variability are independent the posterior mean already
+carries most of the information. Say unprompted that the readout is simulated —
 the published tables measure each condition once, so there is no real-data Z-prime to
 replay. The condition space is real; the control wells are not.
 
@@ -275,7 +281,7 @@ academic judges will notice.
 | 2 | Problem | 15s | OVAT persists in academic publishing and methodology training **[A]**. The blocker is a missing entry-level starting point, not disagreement **[A]**. |
 | 3 | Gap | 10s | $200M to Toronto for self-driving labs **[A]**; a 2026 *Nature Synthesis* paper frames adoption as limited by cost, infrastructure and accessibility **[A]**. |
 | 4 | Live demo | 45s | Define a run → 8 conditions → enter results → heatmap sharpens → round 2 beats round 1 → reveal hidden optimum. |
-| 5 | Evidence | 25s | 99.1% reduction, 19/20 seeds, 20 seeds per policy, beats random *and* greedy. Name the Suzuki tie. |
+| 5 | Evidence | 25s | 99.3% reduction, 20/20 seeds, 20 seeds per policy, clears the bar on 20/20 seeds where greedy fails 4. Name the Suzuki tie and the Z-prime loss. |
 | 6 | Honest scope | 10s | One round run by hand. GP uncertainty saturates in categorical space. Robot integration next. |
 | 7 | Vision | 15s | Any lab that cannot afford automation can still get automated experimental design. |
 
@@ -314,7 +320,7 @@ the physical-round footage — it matters more to them than to the academics.
 
 **"How do you know the measurement is trustworthy?"** *(Gang Liu)*
 > Z-prime objective, controls on every plate, repeatability spread (8 repeats of the
-> best condition: 0.883 ± 0.023), timestamped CSV. And the limit stated first: on a
+> best condition: 0.875 ± 0.025), timestamped CSV. And the limit stated first: on a
 > noiseless dataset replay the repeat spread is zero by construction, because the
 > published table holds one measurement per condition.
 

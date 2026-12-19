@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
               <span className="label label-muted">
-                Dreher–Doyle replay · outcomes sealed behind the oracle
+                Your results stay on this machine · the model learns only what you enter
               </span>
               <span className="label label-muted">T02 AI for Science</span>
             </footer>

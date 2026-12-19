@@ -8,19 +8,11 @@ import { Card } from "@/components/ui/Card";
 import { DataTable } from "@/components/ui/DataTable";
 import { Stat } from "@/components/ui/Stat";
 import { POLICY_META, fmt } from "@/lib/format";
-import type { BenchmarkData, CampaignData, NoiseData } from "@/lib/types";
+import type { BenchmarkData, NoiseData } from "@/lib/types";
 
 type Mode = "absolute" | "delta";
 
-export function CompareView({
-  b,
-  c,
-  n,
-}: {
-  b: BenchmarkData;
-  c: CampaignData;
-  n: NoiseData;
-}) {
+export function CompareView({ b, n }: { b: BenchmarkData; n: NoiseData }) {
   const [mode, setMode] = useState<Mode>("absolute");
 
   const baseline = b.series.find((s) => s.policy === "random");
@@ -46,11 +38,21 @@ export function CompareView({
       mean: s.mean.map((v, i) => v - (baseline?.mean[i] ?? 0)),
     }));
 
-  // Round-on-round gain within the single replayed campaign.
-  const gains = c.rounds.map((r, i) => ({
-    round: r.number,
-    gain: i === 0 ? r.bestSoFar : r.bestSoFar - c.rounds[i - 1].bestSoFar,
-  }));
+  // Round-on-round gain, averaged over every seed. This used to read off one
+  // replayed campaign, which is the single-run evidence the rest of this page argues
+  // against: the mean curve is already here and already carries its error bars.
+  const gains = (() => {
+    const mean = labloop?.mean ?? [];
+    const out: { round: number; gain: number }[] = [];
+    for (let i = b.batchSize - 1; i < mean.length; i += b.batchSize) {
+      const prev = i - b.batchSize;
+      out.push({
+        round: Math.floor(i / b.batchSize) + 1,
+        gain: prev < 0 ? mean[i] : mean[i] - mean[prev],
+      });
+    }
+    return out;
+  })();
   const maxGain = Math.max(...gains.map((g) => g.gain), 1);
 
   return (
@@ -166,16 +168,16 @@ export function CompareView({
         </p>
         <p className="mb-4 max-w-3xl text-sm text-ink-2">
           The loop overstates itself <em>more</em> than random does, because sampling where
-          values are high harvests more lucky draws: at sd 2 it claims 100.9 on a 100-point
-          scale. Its real advantage narrows under noise — +6.2 points at sd 0 to +3.2 at
-          sd 10 — but on these runs it does not cross over within sd 20.
+          values are high harvests more lucky draws: at sd 5 it claims 103.3 on a 100-point
+          scale. Its real advantage decays from +6.4 points at sd 0 to −2.3 at sd 20, so
+          somewhere between sd 10 and sd 20 it becomes worse than random sampling.
         </p>
 
         <NoiseGap n={n} />
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-        <Card title="Gain per round" aside="this campaign">
+        <Card title="Gain per round" aside={`mean over ${b.seeds} seeds`}>
           <ul className="space-y-1.5">
             {gains.map((g) => (
               <li key={g.round} className="flex items-center gap-3">
@@ -193,7 +195,9 @@ export function CompareView({
             ))}
           </ul>
           <p className="label label-muted mt-3 border-t border-line-2 pt-2.5 normal-case tracking-normal">
-            Most of the gain lands early; later rounds buy smaller, harder improvements.
+            Round 1 is the seed design, so its bar is the starting point rather than a gain.
+            After that most of the improvement lands early and later rounds buy smaller,
+            harder ones.
           </p>
         </Card>
 
@@ -212,9 +216,9 @@ export function CompareView({
             </li>
             <li>
               <strong className="font-medium">A noisy readout breaks the reported number.</strong>{" "}
-              At a plate noise of sd 2, 14 of 20 campaigns report a yield above 100% — a value
-              that cannot exist. The condition found is still good; the number on the screen is
-              not. That is the failure mode, measured rather than asserted.
+              At a plate noise of sd 2, 9 of 20 campaigns report a yield above 100% — a value
+              that cannot exist, while the condition found is still good. Past roughly sd 15 the
+              condition stops being good too. That is the failure mode, measured not asserted.
             </li>
             <li>
               <strong className="font-medium">HTE tables skew high.</strong> These screens were

@@ -38,8 +38,8 @@ export type Slice = {
   rows: string[];
   cols: string[];
   index: number[][];
-  /** Sealed ground truth, revealed only at the end of a replay. */
-  truth: (number | null)[][];
+  /** Sealed ground truth. Only a dataset replay has one; a scientist's own run does not. */
+  truth?: (number | null)[][];
 };
 
 export type CampaignData = {
@@ -109,4 +109,84 @@ export type NoiseData = {
   nExperiments: number;
   policies: string[];
   levels: NoiseLevel[];
+};
+
+/* ---- Live runs: the shapes src/labloop/webdata.py writes ---- */
+
+export type VariableSpec = {
+  name: string;
+  kind: "continuous" | "categorical";
+  low?: number;
+  high?: number;
+  steps?: number;
+  levels?: string[];
+};
+
+export type RunSpec = {
+  title: string;
+  description?: string;
+  objective: {
+    name: string;
+    unit?: string;
+    direction: "maximise" | "minimise";
+    target?: number | null;
+  };
+  batch_size: number;
+  variables: VariableSpec[];
+};
+
+export type LiveRound = {
+  number: number;
+  reason: string;
+  timestamp: string;
+  /** false means this batch is the one waiting to be run. */
+  entered: boolean;
+  picks: Pick[];
+  surface: Surface | null;
+};
+
+export type LiveRun = {
+  id: string;
+  created: string;
+  updated: string;
+  title: string;
+  description: string;
+  objective: string;
+  unit: string;
+  direction: string;
+  target: number | null;
+  poolSize: number;
+  batchSize: number;
+  policy: string;
+  /** Experiments needed before anything is fitted: two per variable. */
+  nSeed: number;
+  variables: Variable[];
+  slice: Slice;
+  rounds: LiveRound[];
+  /** Best measured after each experiment, in the scientist's own units. */
+  curve: number[];
+  scale: { min: number; max: number };
+  experimentsUsed: number;
+  roundsEntered: number;
+  best: { condition: Record<string, string>; value: number; experiments: number } | null;
+  goalReached: boolean;
+  report: string;
+};
+
+export type RunSummary = {
+  id: string;
+  created: string;
+  updated: string;
+  title: string;
+  description: string;
+  objective: string;
+  unit: string;
+  direction: string;
+  target: number | null;
+  variables: string[];
+  roundsEntered: number;
+  experimentsUsed: number;
+  best: number | null;
+  /** A batch is proposed and waiting for results. */
+  pending: boolean;
 };

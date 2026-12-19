@@ -4,6 +4,7 @@ from .acquisition import diverse_topk, expected_improvement, seed_design
 from .benchmark import Sweep, repeatability, run_campaign, sweep
 from .benchplan import bench_plan, printable
 from .campaign import Campaign, Round
+from .intake import Goal, Run, candidate_pool, load_run
 from .objectives import signal_to_background, zprime
 from .oracle import (
     AssayOracle,
@@ -24,16 +25,20 @@ __all__ = [
     "Sweep",
     "ConditionSpace",
     "DatasetOracle",
+    "Goal",
     "ManualOracle",
     "Oracle",
     "Round",
+    "Run",
     "SimulatorOracle",
     "Suggestion",
     "Variable",
     "bench_plan",
+    "candidate_pool",
     "diverse_topk",
     "expected_improvement",
     "fit_gp",
+    "load_run",
     "predict",
     "repeatability",
     "printable",

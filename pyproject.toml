@@ -16,6 +16,8 @@ dependencies = [
 [project.scripts]
 labloop-fetch-data = "labloop.datasets.fetch:main"
 labloop-benchmark = "labloop.benchmark:main"
+labloop-suggest = "labloop.intake:main"
+labloop-server = "labloop.server:main"
 
 [dependency-groups]
 dev = ["pytest>=8.0"]
