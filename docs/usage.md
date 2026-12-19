@@ -4,10 +4,22 @@ Three ways in: the website, a local interface, or the CLI. All three run the sam
 model.
 
 LabLoop asks for variables, their ranges or choices, and one number you want to
-move. It has no idea what field you are in — the worked examples below are a
-coupling reaction, but `scripts/seed_demo_runs.py` builds the same loop over a
-perovskite anneal, a qPCR assay and a CHO cell culture without changing a line of
-the model.
+move. It has no idea what field you are in. The worked examples below are a
+coupling reaction, but `scripts/seed_demo_runs.py` builds the same loop over five
+others without changing a line of the model:
+
+| Run | Field | Goal |
+| --- | --- | --- |
+| FDM 3D print — part warp | manufacturing | **minimise** mm |
+| Robot pick-and-place — grasp success | robotics | maximise % |
+| Perovskite film — power conversion efficiency | materials | maximise % |
+| qPCR assay — amplification efficiency | molecular biology | maximise % |
+| CHO fed-batch — mAb titre | bioprocess | maximise mg/L |
+
+Their measurements come from hidden response surfaces standing in for instruments,
+so they show the software is domain-agnostic — not that it has been validated in
+those fields. The [benchmark](results.md) is the measured evidence, and it is
+chemistry.
 
 ## The website
 

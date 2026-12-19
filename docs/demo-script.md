@@ -5,8 +5,8 @@
 | 1 · The problem and who has it | 0:00 – 0:30 | 89 words | 34s |
 | 2 · The demo, running on screen | 0:30 – 2:00 | 205 words | 79s |
 | 3 · What is new, and why AI | 2:00 – 2:30 | 89 words | 34s |
-| 4 · Who else needs it, what is next | 2:30 – 3:00 | 89 words | 34s |
-| | | **472 words** | **3:03** |
+| 4 · Who else needs it, what is next | 2:30 – 3:00 | 91 words | 35s |
+| | | **474 words** | **3:03** |
 
 At 155 words a minute — about as fast as you can speak and still be understood on
 a laptop speaker — this reads in **3:03**, with beat 2 deliberately light because
@@ -16,9 +16,10 @@ a timer first: every script feels shorter on the page than in the mouth.
 
 **The through-line: this is not a chemistry tool.** The demo runs on a coupling
 reaction because it is the built-in template and it is fast, but beat 1 opens on
-four different fields and beat 4 puts four real runs from four fields on screen.
-Never let the video imply the software knows what a reaction is. It doesn't — it
-sees variables, a pool, and a number to move.
+four different fields and beat 4 puts **six real runs from six fields** on screen
+— a 3D printer, a robot arm, a solar film, a qPCR assay, a cell culture, and the
+reaction you just demoed. Never let the video imply the software knows what a
+reaction is. It doesn't — it sees variables, a pool, and a number to move.
 
 The numbers in beat 2 are what the model actually returns for the inputs given.
 Verified against the build, not mocked.
@@ -39,10 +40,10 @@ Verified against the build, not mocked.
      .then(d => { localStorage.setItem('labloop.runs.v1', JSON.stringify(d)); location.reload(); })
    ```
 
-   History should now list three runs: a perovskite film, a qPCR assay and a CHO
-   cell culture. This replaces anything already stored, so do it **first**. The
-   chemistry run you create during the demo joins them, which is what puts four
-   fields on screen in beat 4.
+   History should now list five runs: a 3D print, a robot gripper, a perovskite
+   film, a qPCR assay and a CHO cell culture. This replaces anything already
+   stored, so do it **first**. The chemistry run you create during the demo joins
+   them, which is what puts six fields on screen in beat 4.
 
 2. Go to **/setup/** and wait until the loading banner disappears. The first
    visit downloads the Python runtime. Do **not** start recording until it is
@@ -149,23 +150,23 @@ two seconds — let them look.
 
 ## Beat 4 — Who else needs it, what is next (2:30 – 3:00)
 
-**Do:** click **History**. Four runs are listed. Let them sit on screen while you
+**Do:** click **History**. Six runs are listed. Let them sit on screen while you
 talk — this shot is the argument.
 
 > Which is why this isn't a chemistry tool.
 >
-> Same software, four fields: a perovskite anneal, a qPCR assay, antibody titre in
-> cell culture, and the reaction you just watched. Nothing changed but the
-> variables.
+> Same software, six fields: 3D-print warp, robot grasp, a perovskite anneal, a
+> qPCR assay, antibody titre, and the reaction you just watched. One is
+> minimising — less warp is better. Nothing changed but the variables.
 >
 > It has a measured failure mode, not a hidden one: past a plate noise of sd 15 it
-> does worse than random. It's in the docs, with the table.
+> does worse than random.
 >
 > Next is a stopping rule — when is the answer good enough to stop paying for
 > plates. Runs in your browser; nothing you type is uploaded.
 
-**Do:** if you have the seconds, open the CHO run and drag the scrubber back one
-round — it shows predictions frozen as they were made.
+**Do:** if you have the seconds, open the 3D-print run — it is the clearest proof
+that nothing is hard-coded for chemistry, and the only one going *down*.
 
 ---
 
@@ -179,17 +180,22 @@ Cut in this order:
 4. Beat 4, the scrubber at the end.
 
 **Never cut** the empty prediction column (beat 2), the 20-of-20 (beat 3), or the
-four runs in History (beat 4). Those are the three things that are hard to fake:
+six runs in History (beat 4). Those are the three things that are hard to fake:
 a model that declines to bluff, a measured result, and breadth you can see.
 
 ## Questions you will get
 
 **"Have you actually validated this outside chemistry?"** Be straight. The
 20-seed benchmark is chemistry, because published full-factorial screens are. The
-other three runs are the real model driven against hidden response surfaces
+other five runs are the real model driven against hidden response surfaces
 standing in for instruments we don't have: they show the software is
-domain-agnostic, not that it beats a bioprocess expert. Claiming more would be
+domain-agnostic, not that it beats a process engineer. Claiming more would be
 claiming something we haven't measured.
+
+**"Does it only maximise?"** No — the 3D-print run minimises warp. The loop
+maximises internally and flips the sign at both ends, so every number on screen
+is still millimetres, and lower is better. Cost, cycle time, impurity and defect
+rate all work the same way.
 
 **"Why is it proposing conditions it predicts are *worse* than your best?"**
 Round 2 predicts ~51% when you've already measured 71%. That is correct: with 8
@@ -217,5 +223,5 @@ grid point. A value outside your declared range is refused, not clamped — an
 under Pyodide; there is no server to upload to. See
 [architecture.md](architecture.md#running-the-model-in-the-browser).
 
-The three seeded runs are built by `uv run python scripts/seed_demo_runs.py`.
+The five seeded runs are built by `uv run python scripts/seed_demo_runs.py`.
 Every figure quoted here is in [results.md](results.md).

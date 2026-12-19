@@ -7,10 +7,12 @@ You define the variables and their ranges. LabLoop suggests a batch of condition
 you run them and enter the results, and the model refits and proposes the next
 batch. Each round narrows the search.
 
-It is not tied to a field. Cell culture media, assay conditions, a thin-film
-anneal, a reaction's catalyst — the model sees variables, a pool and a number to
-move, never a discipline. The benchmark below is chemistry because that is where
-published full-factorial screens are.
+It is not tied to a field. `scripts/seed_demo_runs.py` drives the same loop over
+3D-print warp, a robot's grasp rate, a perovskite anneal, a qPCR assay and a CHO
+cell culture without changing a line of the model — it sees variables, a pool and
+a number to move, never a discipline. Minimising works too (warp, cost, cycle
+time). The benchmark below is chemistry because that is where published
+full-factorial screens are.
 
 ### [→ Try it](https://victornguyen7.github.io/LabLoop/)
 

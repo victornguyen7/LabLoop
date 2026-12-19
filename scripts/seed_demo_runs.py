@@ -150,11 +150,74 @@ def play(spec: dict, truth, rounds: int, noise: float, seed: int) -> None:
     )
 
 
+FDM = {
+    "title": "FDM 3D print — part warp",
+    "description": (
+        "200 x 20 mm flat bar, 0.4 mm nozzle, enclosed chamber. Warp measured as "
+        "corner lift off the bed with feeler gauges after cooling."
+    ),
+    # The only minimising run here: less warp is better. The loop maximises
+    # internally and flips the sign at both ends, so every number a human sees --
+    # the plate, the curve, the report -- is still millimetres of warp.
+    "objective": {"name": "warp", "unit": " mm", "direction": "minimise", "target": 0.2},
+    "batch_size": 8,
+    "variables": [
+        {"name": "bed_temp_C", "kind": "continuous", "low": 50, "high": 110, "steps": 7},
+        {"name": "nozzle_temp_C", "kind": "continuous", "low": 200, "high": 260, "steps": 5},
+        {"name": "print_speed_mms", "kind": "continuous", "low": 20, "high": 80, "steps": 5},
+        {"name": "material", "kind": "categorical", "levels": ["PLA", "PETG", "ABS"]},
+    ],
+}
+
+
+def fdm_truth(c: dict) -> float:
+    """Warp in mm. ABS lifts worst; a hot bed and a slow print hold a part down."""
+    base = {"PLA": 0.35, "PETG": 0.60, "ABS": 1.20}[c["material"]]
+    quality = (
+        bell(c["bed_temp_C"], 105.0, 30.0)
+        * bell(c["nozzle_temp_C"], 240.0, 35.0)
+        * bell(c["print_speed_mms"], 25.0, 50.0)
+    )
+    return base * (0.25 + 1.75 * (1.0 - quality))
+
+
+GRASP = {
+    "title": "Robot pick-and-place — grasp success",
+    "description": (
+        "6-axis arm, parallel gripper, bin of 40 mm injection-moulded parts. "
+        "Success rate over 50 picks per condition, scored by the load cell."
+    ),
+    "objective": {"name": "success", "unit": "%", "direction": "maximise", "target": 90},
+    "batch_size": 8,
+    "variables": [
+        {"name": "approach_mms", "kind": "continuous", "low": 20, "high": 200, "steps": 7},
+        {"name": "grip_force_N", "kind": "continuous", "low": 5, "high": 40, "steps": 5},
+        {"name": "approach_deg", "kind": "continuous", "low": 0, "high": 40, "steps": 5},
+        {"name": "gripper_pad", "kind": "categorical",
+         "levels": ["silicone", "foam", "rigid"]},
+    ],
+}
+
+
+def grasp_truth(c: dict) -> float:
+    """Too little force drops the part, too much deflects it off the pick point."""
+    pad = {"silicone": 1.00, "foam": 0.97, "rigid": 0.92}[c["gripper_pad"]]
+    return (
+        98.0
+        * bell(c["approach_mms"], 50.0, 85.0)
+        * bell(c["grip_force_N"], 22.5, 16.0)
+        * bell(c["approach_deg"], 10.0, 24.0)
+        * pad
+    )
+
+
 def main() -> None:
     store = Path(tempfile.mkdtemp())
     server.runs_dir = lambda: store
 
     print("seeding demo runs:")
+    play(FDM, fdm_truth, rounds=3, noise=0.04, seed=19)
+    play(GRASP, grasp_truth, rounds=4, noise=2.5, seed=6)
     play(PEROVSKITE, perovskite_truth, rounds=3, noise=0.6, seed=11)
     play(QPCR, qpcr_truth, rounds=5, noise=2.0, seed=7)
     play(CHO, cho_truth, rounds=4, noise=60.0, seed=3)
