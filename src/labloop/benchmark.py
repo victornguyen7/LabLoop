@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import argparse
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -47,11 +47,11 @@ def run_campaign(
     batch_size: int = 8,
     n_rounds: int = 6,
     noise: float = 0.0,
-) -> tuple[np.ndarray, Campaign]:
-    """Run one campaign and return its best-so-far curve.
+) -> Campaign:
+    """Run one campaign.
 
-    The curve is indexed by experiments spent, so curves from different policies
-    are directly comparable: entry k is the best outcome known after k+1
+    ``c.best_so_far()`` is indexed by experiments spent, so curves from different
+    policies are directly comparable: entry k is the best outcome known after k+1
     experiments. The oracle is rebuilt per campaign, so its call counter starts at
     zero and the noise draw is seed-specific.
     """
@@ -65,7 +65,7 @@ def run_campaign(
         seed=seed,
     )
     c.run(n_rounds)
-    return c.best_so_far(), c
+    return c
 
 
 def true_curve(c: Campaign) -> np.ndarray:
@@ -97,7 +97,6 @@ class Sweep:
     batch_size: int
     n_rounds: int
     seeds: list[int]
-    best_conditions: dict[str, dict] = field(default_factory=dict)
 
     @property
     def n_experiments(self) -> int:
@@ -150,9 +149,6 @@ class Sweep:
                     "median_to_target": (
                         f">{self.n_experiments}" if np.isinf(med) else f"{med:.0f}"
                     ),
-                    # Among the seeds that arrived -- reported alongside the count
-                    # above so it can never be read as a standalone ranking.
-                    "mean_if_reached": n[reached].mean() if reached.any() else np.nan,
                 }
             )
         return pd.DataFrame(rows).set_index("policy")
@@ -214,18 +210,13 @@ def sweep(
         )
 
     curves: dict[str, np.ndarray] = {}
-    best_conditions: dict[str, dict] = {}
     for policy in policies:
-        runs, campaigns = [], []
-        for s in seeds:
-            curve, c = run_campaign(
-                policy, s, dataset, subset, batch_size, n_rounds, noise
-            )
-            runs.append(curve)
-            campaigns.append(c)
-        curves[policy] = np.vstack(runs)
-        champion = campaigns[int(np.argmax([c.best_value for c in campaigns]))]
-        best_conditions[policy] = champion.best_condition or {}
+        curves[policy] = np.vstack(
+            [
+                run_campaign(policy, s, dataset, subset, batch_size, n_rounds, noise).best_so_far()
+                for s in seeds
+            ]
+        )
         if verbose:
             final = curves[policy][:, -1]
             print(f"  {policy:8s} best {final.mean():5.1f} +/- {final.std():4.1f}")
@@ -239,7 +230,6 @@ def sweep(
         batch_size=batch_size,
         n_rounds=n_rounds,
         seeds=seeds,
-        best_conditions=best_conditions,
     )
 
 
@@ -277,9 +267,7 @@ def noise_study(
         for policy in policies:
             reported, actual = [], []
             for seed in range(n_seeds):
-                _, c = run_campaign(
-                    policy, seed, dataset, subset, batch_size, n_rounds, noise
-                )
+                c = run_campaign(policy, seed, dataset, subset, batch_size, n_rounds, noise)
                 reported.append(c.best_so_far()[-1])
                 actual.append(true_curve(c)[-1])
             reported, actual = np.asarray(reported), np.asarray(actual)

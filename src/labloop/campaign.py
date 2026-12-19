@@ -66,7 +66,6 @@ class Campaign:
             batch_size=batch_size or self.batch_size,
             policy=self.policy,
             min_sep=self.min_sep,
-            span=self.space.span,
             n_seed=self.n_seed,
             seed=None if self.seed is None else self.seed + len(self.rounds),
         )

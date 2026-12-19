@@ -93,7 +93,6 @@ The interface lives in `frontend/` (Next.js). See `frontend/README.md`.
 ```bash
 uv sync
 uv run labloop-fetch-data          # downloads the HTE source files
-uv run python -m labloop.datasets.build   # writes tidy CSVs to data/processed
 uv run pytest
 
 uv run labloop-benchmark --seeds 20 --rounds 10  # the benchmark, to exports/

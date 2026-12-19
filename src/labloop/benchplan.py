@@ -6,19 +6,10 @@ a real plate always carries, added automatically.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import numpy as np
 import pandas as pd
 
 ROWS = "ABCDEFGH"
-
-
-@dataclass
-class Control:
-    well: str
-    label: str
-    kind: str  # "neg" | "pos"
 
 
 def well_names(n: int, column: int = 1, rows: str = ROWS) -> list[str]:
@@ -65,29 +56,24 @@ def bench_plan(
             }
         )
     if controls:
-        for ctrl in (
-            Control(f"{ROWS[-2]}{column}", "negative control (blank)", "neg"),
-            Control(f"{ROWS[-1]}{column}", "positive control (reference)", "pos"),
+        for well, kind, label in (
+            (f"{ROWS[-2]}{column}", "neg", "negative control (blank)"),
+            (f"{ROWS[-1]}{column}", "pos", "positive control (reference)"),
         ):
             rows.append(
                 {
-                    "well": ctrl.well,
+                    "well": well,
                     "plate": plate,
                     "round": r.number,
                     "condition_index": -1,
                     "predicted": np.nan,
                     "predicted_sd": np.nan,
                     "measured": None,
-                    "role": ctrl.kind,
-                    "note": ctrl.label,
+                    "role": kind,
+                    "note": label,
                 }
             )
     return pd.DataFrame(rows)
-
-
-def to_csv(plan: pd.DataFrame, path: str) -> str:
-    plan.to_csv(path, index=False)
-    return path
 
 
 def printable(plan: pd.DataFrame, objective: str = "objective") -> str:

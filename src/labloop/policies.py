@@ -42,7 +42,6 @@ def suggest(
     batch_size: int = 8,
     policy: str = "labloop",
     min_sep: float = 0.12,
-    span: np.ndarray | None = None,
     n_seed: int | None = None,
     seed: int | None = None,
 ) -> Suggestion:
@@ -86,5 +85,5 @@ def suggest(
         raise ValueError(f"unknown policy: {policy!r}")
 
     ei = expected_improvement(mu[free], sd[free], best=float(np.max(y_obs)))
-    local = diverse_topk(ei, X_pool[free], batch_size, min_sep=min_sep, span=span)
+    local = diverse_topk(ei, X_pool[free], batch_size, min_sep=min_sep)
     return Suggestion(free[local], mu, sd, reason="expected improvement + diversity filter")

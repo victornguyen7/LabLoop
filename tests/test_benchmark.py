@@ -159,21 +159,17 @@ def test_true_curve_matches_measured_when_there_is_no_noise():
     """
     from labloop.benchmark import run_campaign, true_curve
 
-    measured, c = run_campaign(
-        "labloop", 0, subset=SUBSET, batch_size=6, n_rounds=4, noise=0.0
-    )
-    assert np.allclose(measured, true_curve(c))
+    c = run_campaign("labloop", 0, subset=SUBSET, batch_size=6, n_rounds=4, noise=0.0)
+    assert np.allclose(c.best_so_far(), true_curve(c))
 
 
 def test_true_curve_scores_the_condition_the_campaign_would_hand_over():
     """Under noise the reported best is a luckier number than the real one."""
     from labloop.benchmark import run_campaign, true_curve
 
-    measured, c = run_campaign(
-        "labloop", 1, subset=SUBSET, batch_size=6, n_rounds=4, noise=15.0
-    )
+    c = run_campaign("labloop", 1, subset=SUBSET, batch_size=6, n_rounds=4, noise=15.0)
     truth = true_curve(c)
-    assert measured[-1] > truth[-1], "noise should inflate the measured best"
+    assert c.best_so_far()[-1] > truth[-1], "noise should inflate the measured best"
     # Whatever it hands over must be a condition that exists, not an interpolation.
     assert truth[-1] in set(c.oracle.truth(np.asarray(c.observed, dtype=int)))
 
@@ -182,7 +178,7 @@ def test_truth_spends_no_experiment_budget():
     """Scoring is bookkeeping. If it counted, the headline budget would be a lie."""
     from labloop.benchmark import run_campaign
 
-    _, c = run_campaign("labloop", 0, subset=SUBSET, batch_size=6, n_rounds=3)
+    c = run_campaign("labloop", 0, subset=SUBSET, batch_size=6, n_rounds=3)
     before = c.oracle.calls
     c.oracle.truth(np.arange(10))
     assert c.oracle.calls == before == 18

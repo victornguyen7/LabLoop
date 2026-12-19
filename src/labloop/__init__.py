@@ -2,7 +2,7 @@
 
 from .acquisition import diverse_topk, expected_improvement, seed_design
 from .benchmark import Sweep, run_campaign, sweep
-from .benchplan import bench_plan, printable, to_csv
+from .benchplan import bench_plan, printable
 from .campaign import Campaign, Round
 from .oracle import DatasetOracle, ManualOracle, Oracle, SimulatorOracle
 from .policies import Suggestion, suggest
@@ -32,5 +32,4 @@ __all__ = [
     "seed_design",
     "suggest",
     "sweep",
-    "to_csv",
 ]

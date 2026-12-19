@@ -31,7 +31,6 @@ class Variable:
     low: float | None = None
     high: float | None = None
     levels: list = field(default_factory=list)
-    unit: str = ""
 
     def __post_init__(self) -> None:
         if self.kind not in ("continuous", "categorical"):
@@ -63,32 +62,18 @@ class ConditionSpace:
         self.X, self.feature_names = self._featurise()
 
     @classmethod
-    def from_table(
-        cls, table: pd.DataFrame, variables: list[str], units: dict[str, str] | None = None
-    ) -> ConditionSpace:
+    def from_table(cls, table: pd.DataFrame, variables: list[str]) -> ConditionSpace:
         """Infer variable kinds from the dtypes of a condition table."""
-        units = units or {}
         vs: list[Variable] = []
         for name in variables:
             col = table[name]
             if pd.api.types.is_numeric_dtype(col):
                 vs.append(
-                    Variable(
-                        name,
-                        "continuous",
-                        low=float(col.min()),
-                        high=float(col.max()),
-                        unit=units.get(name, ""),
-                    )
+                    Variable(name, "continuous", low=float(col.min()), high=float(col.max()))
                 )
             else:
                 vs.append(
-                    Variable(
-                        name,
-                        "categorical",
-                        levels=sorted(labels(col).unique().tolist()),
-                        unit=units.get(name, ""),
-                    )
+                    Variable(name, "categorical", levels=sorted(labels(col).unique().tolist()))
                 )
         return cls(vs, table)
 
@@ -118,12 +103,6 @@ class ConditionSpace:
                 cols.append(onehot)
                 names.extend(f"{v.name}={lvl}" for lvl in v.levels)
         return np.hstack(cols), names
-
-    @property
-    def span(self) -> np.ndarray:
-        """Per-feature scale used by the diversity filter. Features are already
-        in [0, 1], so this is ones -- kept explicit so it can be overridden."""
-        return np.ones(self.X.shape[1])
 
     def __len__(self) -> int:
         return len(self.table)

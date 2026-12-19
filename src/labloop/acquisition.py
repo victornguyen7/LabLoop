@@ -23,20 +23,17 @@ def diverse_topk(
     X_pool: np.ndarray,
     batch_size: int,
     min_sep: float = 0.12,
-    span: np.ndarray | None = None,
 ) -> np.ndarray:
     """Take the highest scoring candidates, skipping any too close to a pick.
 
     If the separation constraint cannot fill the batch, it is relaxed rather than
     returning a short plate.
     """
-    span = np.ones(X_pool.shape[1]) if span is None else np.asarray(span, dtype=float)
-    span = np.where(span > 0, span, 1.0)
     order = np.argsort(-score)
 
     picks: list[int] = []
     for i in order:
-        if all(np.linalg.norm((X_pool[i] - X_pool[j]) / span) > min_sep for j in picks):
+        if all(np.linalg.norm(X_pool[i] - X_pool[j]) > min_sep for j in picks):
             picks.append(int(i))
         if len(picks) == batch_size:
             return np.array(picks, dtype=int)

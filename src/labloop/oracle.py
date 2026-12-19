@@ -33,9 +33,6 @@ class Oracle(ABC):
     @abstractmethod
     def _measure(self, idx: list[int]) -> np.ndarray: ...
 
-    def reset(self) -> None:
-        self.calls = 0
-
 
 class DatasetOracle(Oracle):
     """The evidence: published experiments revealed one at a time.

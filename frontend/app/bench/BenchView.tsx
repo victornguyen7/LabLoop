@@ -6,6 +6,7 @@ import { BenchPlan } from "@/components/BenchPlan";
 import { Heatmap } from "@/components/Heatmap";
 import { PlateMap, type Well } from "@/components/PlateMap";
 import { Card } from "@/components/ui/Card";
+import { SeedNotice } from "@/components/ui/SeedNotice";
 import { Stat } from "@/components/ui/Stat";
 import { fmt } from "@/lib/format";
 import type { CampaignData } from "@/lib/types";
@@ -133,13 +134,7 @@ export function BenchView({ c }: { c: CampaignData }) {
               legendLabel={layer === "mu" ? "predicted yield" : "posterior sd"}
             />
           ) : (
-            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line bg-paper-2 text-center">
-              <p className="label">No model yet</p>
-              <p className="label label-muted max-w-xs normal-case tracking-normal">
-                Round 1 is a space-filling seed design. With fewer than 2× the number of
-                variables measured, there is nothing worth fitting.
-              </p>
-            </div>
+            <SeedNotice />
           )}
         </Card>
       </div>

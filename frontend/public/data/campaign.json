@@ -27,8 +27,7 @@
     "4-OMe-phenyl bromide",
     "4-OMe-phenyl chloride",
     "4-OMe-phenyl iodide"
-   ],
-   "unit": ""
+   ]
   },
   {
    "name": "ligand",
@@ -38,8 +37,7 @@
     "XPhos",
     "t-BuBrettPhos",
     "t-BuXPhos"
-   ],
-   "unit": ""
+   ]
   },
   {
    "name": "base",
@@ -48,8 +46,7 @@
     "BTMG",
     "MTBD",
     "P2Et"
-   ],
-   "unit": ""
+   ]
   },
   {
    "name": "additive",
@@ -77,8 +74,7 @@
     "additive_20",
     "additive_21",
     "additive_22"
-   ],
-   "unit": ""
+   ]
   }
  ],
  "slice": {
@@ -319,7 +315,7 @@
   {
    "number": 1,
    "reason": "space-filling seed design",
-   "timestamp": "2026-12-19T10:22:24",
+   "timestamp": "2026-12-19T10:35:15",
    "experimentsUsed": 8,
    "bestSoFar": 84.856,
    "picks": [
@@ -433,7 +429,7 @@
   {
    "number": 2,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:24",
+   "timestamp": "2026-12-19T10:35:15",
    "experimentsUsed": 16,
    "bestSoFar": 84.856,
    "picks": [
@@ -744,7 +740,7 @@
   {
    "number": 3,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:24",
+   "timestamp": "2026-12-19T10:35:15",
    "experimentsUsed": 24,
    "bestSoFar": 84.856,
    "picks": [
@@ -1055,7 +1051,7 @@
   {
    "number": 4,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:24",
+   "timestamp": "2026-12-19T10:35:16",
    "experimentsUsed": 32,
    "bestSoFar": 84.856,
    "picks": [
@@ -1366,7 +1362,7 @@
   {
    "number": 5,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:25",
+   "timestamp": "2026-12-19T10:35:16",
    "experimentsUsed": 40,
    "bestSoFar": 93.875,
    "picks": [
@@ -1677,7 +1673,7 @@
   {
    "number": 6,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:25",
+   "timestamp": "2026-12-19T10:35:16",
    "experimentsUsed": 48,
    "bestSoFar": 93.875,
    "picks": [
@@ -1988,7 +1984,7 @@
   {
    "number": 7,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:25",
+   "timestamp": "2026-12-19T10:35:16",
    "experimentsUsed": 56,
    "bestSoFar": 97.293,
    "picks": [
@@ -2299,7 +2295,7 @@
   {
    "number": 8,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:25",
+   "timestamp": "2026-12-19T10:35:16",
    "experimentsUsed": 64,
    "bestSoFar": 98.849,
    "picks": [
@@ -2610,7 +2606,7 @@
   {
    "number": 9,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:25",
+   "timestamp": "2026-12-19T10:35:16",
    "experimentsUsed": 72,
    "bestSoFar": 98.849,
    "picks": [
@@ -2921,7 +2917,7 @@
   {
    "number": 10,
    "reason": "expected improvement + diversity filter",
-   "timestamp": "2026-12-19T10:22:25",
+   "timestamp": "2026-12-19T10:35:16",
    "experimentsUsed": 80,
    "bestSoFar": 99.619,
    "picks": [

@@ -28,7 +28,6 @@ def fetch(force: bool = False) -> list[Path]:
             print(f"have    {dest.name}")
         else:
             print(f"fetching {dest.name} ...")
-            urllib.request.urlopen(url)  # noqa: S310 - fixed https URL
             urllib.request.urlretrieve(url, dest)  # noqa: S310
             print(f"saved   {dest} ({dest.stat().st_size / 1e6:.1f} MB)")
         paths.append(dest)

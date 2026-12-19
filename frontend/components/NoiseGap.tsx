@@ -1,5 +1,6 @@
 "use client";
 
+import { DataTable } from "@/components/ui/DataTable";
 import { fmt } from "@/lib/format";
 import type { NoiseData } from "@/lib/types";
 
@@ -92,62 +93,18 @@ export function NoiseGap({ n, policy = "labloop" }: { n: NoiseData; policy?: str
         physically impossible. At a realistic plate noise of sd 2, most of them do.
       </p>
 
-      <details className="mt-3 border-t border-line pt-3">
-        <summary className="label cursor-pointer">Data table</summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-max border-collapse text-sm">
-            <caption className="sr-only">
-              Reported and actual best yield by readout noise, {n.seeds} seeds each
-            </caption>
-            <thead>
-              <tr className="border-b border-line">
-                <th scope="col" className="label py-2 pr-4 text-left">
-                  Noise sd
-                </th>
-                <th scope="col" className="label py-2 pr-4 text-right">
-                  Reported
-                </th>
-                <th scope="col" className="label py-2 pr-4 text-right">
-                  Actual
-                </th>
-                <th scope="col" className="label py-2 pr-4 text-right">
-                  Overstated
-                </th>
-                <th scope="col" className="label py-2 pr-4 text-right">
-                  Impossible
-                </th>
-                <th scope="col" className="label py-2 text-right">
-                  vs random
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.sd} className="border-b border-line-2 last:border-0">
-                  <td className="py-1.5 pr-4 font-mono text-xs tnum">{fmt(r.sd, 0)}</td>
-                  <td className="py-1.5 pr-4 text-right font-mono text-xs tnum">
-                    {fmt(r.reported)}%
-                  </td>
-                  <td className="py-1.5 pr-4 text-right font-mono text-xs tnum">
-                    {fmt(r.actual)}%
-                  </td>
-                  <td className="py-1.5 pr-4 text-right font-mono text-xs tnum">
-                    +{fmt(r.overstatement)}
-                  </td>
-                  <td className="py-1.5 pr-4 text-right font-mono text-xs tnum">
-                    {r.impossible}/{n.seeds}
-                  </td>
-                  <td className="py-1.5 text-right font-mono text-xs tnum">
-                    {r.advantage === null
-                      ? "—"
-                      : `${r.advantage > 0 ? "+" : ""}${fmt(r.advantage)}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+      <DataTable
+        caption={`Reported and actual best yield by readout noise, ${n.seeds} seeds each`}
+        head={["Noise sd", "Reported", "Actual", "Overstated", "Impossible", "vs random"]}
+        rows={rows.map((r) => [
+          fmt(r.sd, 0),
+          `${fmt(r.reported)}%`,
+          `${fmt(r.actual)}%`,
+          `+${fmt(r.overstatement)}`,
+          `${r.impossible}/${n.seeds}`,
+          r.advantage === null ? "—" : `${r.advantage > 0 ? "+" : ""}${fmt(r.advantage)}`,
+        ])}
+      />
     </div>
   );
 }
@@ -158,53 +115,5 @@ function Key({ swatch, label }: { swatch: string; label: string }) {
       <span className={`inline-block h-2.5 w-2.5 rounded-sm ${swatch}`} />
       {label}
     </span>
-  );
-}
-
-/** The advantage over random as the readout gets noisier -- it decays and inverts. */
-export function NoiseAdvantage({ n }: { n: NoiseData }) {
-  const rows = n.levels.filter((l) => l.advantage !== null);
-  const span = Math.max(...rows.map((l) => Math.abs(l.advantage as number)), 1);
-
-  return (
-    <div>
-      <ul className="space-y-2">
-        {rows.map((l) => {
-          const v = l.advantage as number;
-          const w = (Math.abs(v) / span) * 50;
-          return (
-            <li key={l.noiseSd} className="flex items-center gap-3">
-              <span className="label label-muted w-14 shrink-0 tabular-nums">
-                sd {fmt(l.noiseSd, 0)}
-              </span>
-              <span className="relative h-5 flex-1 rounded-sm bg-paper-2">
-                <span className="absolute inset-y-[-2px] left-1/2 w-0 border-l border-line" />
-                <span
-                  className={`absolute inset-y-0 ${v >= 0 ? "bg-forest" : "bg-flag"}`}
-                  style={
-                    v >= 0
-                      ? { left: "50%", width: `${w}%` }
-                      : { right: "50%", width: `${w}%` }
-                  }
-                />
-              </span>
-              <span
-                className={`w-14 shrink-0 text-right font-mono text-[11px] tnum ${
-                  v < 0 ? "text-flag" : ""
-                }`}
-              >
-                {v > 0 ? "+" : ""}
-                {fmt(v)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="label label-muted mt-3 border-t border-line-2 pt-2.5 normal-case tracking-normal">
-        Percentage points above random, scored on ground truth. The loop is hurt more by noise
-        than random is, because sampling where values are high harvests more lucky draws. Past
-        roughly sd 18 the advantage inverts.
-      </p>
-    </div>
   );
 }

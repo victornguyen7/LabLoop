@@ -127,12 +127,7 @@ def export_campaign() -> dict:
         "batchSize": BATCH,
         "policy": "labloop",
         "variables": [
-            {
-                "name": v.name,
-                "kind": v.kind,
-                "levels": [str(x) for x in v.levels],
-                "unit": v.unit,
-            }
+            {"name": v.name, "kind": v.kind, "levels": [str(x) for x in v.levels]}
             for v in space.variables
         ],
         "slice": {
@@ -217,7 +212,6 @@ def export_noise() -> dict:
             row["policy"]: {
                 "reported": float(row["reported_mean"]),
                 "actual": float(row["actual_mean"]),
-                "actualSd": float(row["actual_sd"]),
                 "overstatement": float(row["overstatement"]),
                 "impossible": int(row["impossible_claims"]),
             }

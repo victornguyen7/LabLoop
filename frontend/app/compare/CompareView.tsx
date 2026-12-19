@@ -3,8 +3,9 @@
 import { useState } from "react";
 
 import { CurveChart, type CurveSeries } from "@/components/CurveChart";
-import { NoiseAdvantage, NoiseGap } from "@/components/NoiseGap";
+import { NoiseGap } from "@/components/NoiseGap";
 import { Card } from "@/components/ui/Card";
+import { DataTable } from "@/components/ui/DataTable";
 import { Stat } from "@/components/ui/Stat";
 import { POLICY_META, fmt } from "@/lib/format";
 import type { BenchmarkData, CampaignData, NoiseData } from "@/lib/types";
@@ -138,51 +139,17 @@ export function CompareView({
           }
         />
 
-        <details className="mt-4 border-t border-line pt-3">
-          <summary className="label cursor-pointer">Data table</summary>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-max border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-line">
-                  <th scope="col" className="label py-2 pr-4 text-left">
-                    Policy
-                  </th>
-                  <th scope="col" className="label py-2 pr-4 text-right">
-                    Final mean
-                  </th>
-                  <th scope="col" className="label py-2 pr-4 text-right">
-                    SD
-                  </th>
-                  <th scope="col" className="label py-2 pr-4 text-right">
-                    Reached target
-                  </th>
-                  <th scope="col" className="label py-2 text-right">
-                    Median to target
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {b.series.map((s) => (
-                  <tr key={s.policy} className="border-b border-line-2 last:border-0">
-                    <td className="py-1.5 pr-4 text-xs">{POLICY_META[s.policy]?.label}</td>
-                    <td className="py-1.5 pr-4 text-right font-mono text-xs tnum">
-                      {fmt(s.final)}%
-                    </td>
-                    <td className="py-1.5 pr-4 text-right font-mono text-xs tnum">
-                      {fmt(s.finalSd)}
-                    </td>
-                    <td className="py-1.5 pr-4 text-right font-mono text-xs tnum">
-                      {s.reached}/{s.seeds}
-                    </td>
-                    <td className="py-1.5 text-right font-mono text-xs tnum">
-                      {s.medianToTarget === null ? `>${b.nExperiments}` : fmt(s.medianToTarget, 0)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+        <DataTable
+          caption={`Best outcome by policy over ${b.seeds} seeds`}
+          head={["Policy", "Final mean", "SD", "Reached target", "Median to target"]}
+          rows={b.series.map((s) => [
+            POLICY_META[s.policy]?.label ?? s.policy,
+            `${fmt(s.final)}%`,
+            fmt(s.finalSd),
+            `${s.reached}/${s.seeds}`,
+            s.medianToTarget === null ? `>${b.nExperiments}` : fmt(s.medianToTarget, 0),
+          ])}
+        />
       </Card>
 
       <Card
@@ -197,17 +164,13 @@ export function CompareView({
           you re-run it. Keeping the maximum of many noisy wells selects for lucky error as well
           as genuine quality, so the two come apart.
         </p>
+        <p className="mb-4 max-w-3xl text-sm text-ink-2">
+          The loop is hurt <em>more</em> by this than random is, because sampling where values
+          are high harvests more lucky draws: its advantage falls from +6.2 points at sd 0 to
+          −1.2 at sd 20, crossing over near sd 18.
+        </p>
 
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[3fr_2fr]">
-          <div>
-            <h3 className="label mb-2.5">Reported against actual</h3>
-            <NoiseGap n={n} />
-          </div>
-          <div>
-            <h3 className="label mb-2.5">Advantage over random</h3>
-            <NoiseAdvantage n={n} />
-          </div>
-        </div>
+        <NoiseGap n={n} />
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">

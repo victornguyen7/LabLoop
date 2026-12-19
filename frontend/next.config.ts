@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Tailwind v4 is loaded through Turbopack rather than a PostCSS config.
   turbopack: {
     rules: {
       "*.css": {

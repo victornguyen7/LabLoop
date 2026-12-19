@@ -29,7 +29,6 @@ export type Variable = {
   name: string;
   kind: "continuous" | "categorical";
   levels: string[];
-  unit: string;
 };
 
 export type Slice = {
@@ -89,7 +88,6 @@ export type NoisePolicy = {
   reported: number;
   /** Noiseless value of that same condition: what they get on re-running it. */
   actual: number;
-  actualSd: number;
   overstatement: number;
   /** Seeds whose reported best exceeded what is physically possible. */
   impossible: number;
