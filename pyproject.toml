@@ -1,0 +1,32 @@
+[project]
+name = "labloop"
+version = "0.1.0"
+description = "A decision layer that proposes which experiments to run next."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+    "matplotlib>=3.9",
+    "streamlit>=1.40",
+]
+
+[project.scripts]
+labloop-fetch-data = "labloop.datasets.fetch:main"
+labloop-benchmark = "labloop.benchmark:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/labloop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

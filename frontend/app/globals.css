@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* Palette read off pic/ — warm cream canvas, deep forest ink, sage data scale.
+   The design-system search returned a slate dark-mode palette; the reference
+   image overrides it, since that is the look being asked for. Structure
+   (Swiss minimal app shell) and the mono label treatment are kept. */
+@theme {
+  --color-canvas: #efeee6;
+  --color-paper: #fafaf5;
+  --color-paper-2: #f4f4ec;
+
+  --color-ink: #141811;
+  --color-ink-2: #3d4435;
+  --color-muted: #7b8071;
+
+  --color-forest: #2c3b1e;
+  --color-forest-2: #3f5429;
+  --color-sage: #dce5c4;
+  --color-sage-2: #e9eed8;
+
+  --color-line: #c7c8b8;
+  --color-line-2: #dedfd2;
+
+  /* Sequential scale for yield. Seven steps: discrete beats a smooth gradient
+     when a reader has to map a cell back to a number. */
+  --color-s0: #f2f5e8;
+  --color-s1: #e1e9c8;
+  --color-s2: #c8d8a3;
+  --color-s3: #a8c07b;
+  --color-s4: #86a456;
+  --color-s5: #62823a;
+  --color-s6: #405625;
+
+  --color-flag: #b4541f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--color-canvas);
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* These live in the components layer so Tailwind's own utilities still win.
+   Unlayered rules beat every utility in v4, which silently made `text-sage-2`
+   a no-op and left dark cards with near-invisible dark type. */
+@layer components {
+  /* The uppercase mono micro-label that titles every card in the reference. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+
+  .label-muted {
+    color: var(--color-muted);
+  }
+
+  /* Oversized, light-weight figure — the "05 / 03" treatment. */
+  .figure {
+    font-variant-numeric: tabular-nums;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

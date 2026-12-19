@@ -1,0 +1,114 @@
+{
+ "dataset": "buchwald_hartwig",
+ "objective": "yield",
+ "unit": "%",
+ "maxPossible": 100.0,
+ "seeds": 20,
+ "nExperiments": 80,
+ "policies": [
+  "labloop",
+  "random"
+ ],
+ "levels": [
+  {
+   "noiseSd": 0.0,
+   "policies": {
+    "labloop": {
+     "reported": 99.089,
+     "actual": 99.089,
+     "actualSd": 1.624,
+     "overstatement": 0.0,
+     "impossible": 0
+    },
+    "random": {
+     "reported": 92.89,
+     "actual": 92.89,
+     "actualSd": 5.395,
+     "overstatement": 0.0,
+     "impossible": 0
+    }
+   },
+   "advantage": 6.2
+  },
+  {
+   "noiseSd": 2.0,
+   "policies": {
+    "labloop": {
+     "reported": 100.216,
+     "actual": 98.015,
+     "actualSd": 2.626,
+     "overstatement": 2.201,
+     "impossible": 14
+    },
+    "random": {
+     "reported": 94.522,
+     "actual": 92.443,
+     "actualSd": 6.062,
+     "overstatement": 2.079,
+     "impossible": 2
+    }
+   },
+   "advantage": 5.572
+  },
+  {
+   "noiseSd": 5.0,
+   "policies": {
+    "labloop": {
+     "reported": 104.036,
+     "actual": 96.595,
+     "actualSd": 2.292,
+     "overstatement": 7.44,
+     "impossible": 16
+    },
+    "random": {
+     "reported": 97.879,
+     "actual": 91.677,
+     "actualSd": 7.308,
+     "overstatement": 6.202,
+     "impossible": 9
+    }
+   },
+   "advantage": 4.918
+  },
+  {
+   "noiseSd": 10.0,
+   "policies": {
+    "labloop": {
+     "reported": 109.464,
+     "actual": 93.595,
+     "actualSd": 5.435,
+     "overstatement": 15.87,
+     "impossible": 19
+    },
+    "random": {
+     "reported": 104.433,
+     "actual": 90.993,
+     "actualSd": 7.365,
+     "overstatement": 13.441,
+     "impossible": 13
+    }
+   },
+   "advantage": 2.602
+  },
+  {
+   "noiseSd": 20.0,
+   "policies": {
+    "labloop": {
+     "reported": 125.809,
+     "actual": 85.329,
+     "actualSd": 8.25,
+     "overstatement": 40.48,
+     "impossible": 19
+    },
+    "random": {
+     "reported": 120.016,
+     "actual": 86.51,
+     "actualSd": 8.216,
+     "overstatement": 33.506,
+     "impossible": 19
+    }
+   },
+   "advantage": -1.181
+  }
+ ]
+}

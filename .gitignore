@@ -1,0 +1,24 @@
+# raw datasets: fetched, never committed
+data/raw/
+data/processed/
+exports/
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
+.ipynb_checkpoints/
+
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# local agent/editor config
+.claude/
+
+# design reference images: third-party, unattributed, and this repo is public
+pic/
