@@ -7,6 +7,11 @@ You define the variables and their ranges. LabLoop suggests a batch of condition
 you run them and enter the results, and the model refits and proposes the next
 batch. Each round narrows the search.
 
+It is not tied to a field. Cell culture media, assay conditions, a thin-film
+anneal, a reaction's catalyst — the model sees variables, a pool and a number to
+move, never a discipline. The benchmark below is chemistry because that is where
+published full-factorial screens are.
+
 ### [→ Try it](https://victornguyen7.github.io/LabLoop/)
 
 Nothing to install. The model runs in your browser, so nothing you type is

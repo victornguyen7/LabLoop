@@ -2,17 +2,23 @@
 
 | Beat | Time | Spoken | Reads in |
 | --- | --- | --- | --- |
-| 1 · The problem and who has it | 0:00 – 0:30 | 81 words | 31s |
-| 2 · The demo, running on screen | 0:30 – 2:00 | 229 words | 89s |
-| 3 · What is new, and why AI | 2:00 – 2:30 | 82 words | 32s |
-| 4 · Who else needs it, what is next | 2:30 – 3:00 | 87 words | 34s |
-| | | **479 words** | **3:05** |
+| 1 · The problem and who has it | 0:00 – 0:30 | 89 words | 34s |
+| 2 · The demo, running on screen | 0:30 – 2:00 | 205 words | 79s |
+| 3 · What is new, and why AI | 2:00 – 2:30 | 89 words | 34s |
+| 4 · Who else needs it, what is next | 2:30 – 3:00 | 89 words | 34s |
+| | | **472 words** | **3:03** |
 
 At 155 words a minute — about as fast as you can speak and still be understood on
-a laptop speaker — this reads in **3:05**. That is five seconds over, so take one
-item off the cut list below before you record, or speak at 165 and it lands at
-2:54. Do not add a line without removing one. Read it aloud with a timer first:
-every script feels shorter on the page than in the mouth.
+a laptop speaker — this reads in **3:03**, with beat 2 deliberately light because
+you are typing during it. Three seconds over, so take one item off the cut list
+before you record. Do not add a line without removing one, and read it aloud with
+a timer first: every script feels shorter on the page than in the mouth.
+
+**The through-line: this is not a chemistry tool.** The demo runs on a coupling
+reaction because it is the built-in template and it is fast, but beat 1 opens on
+four different fields and beat 4 puts four real runs from four fields on screen.
+Never let the video imply the software knows what a reaction is. It doesn't — it
+sees variables, a pool, and a number to move.
 
 The numbers in beat 2 are what the model actually returns for the inputs given.
 Verified against the build, not mocked.
@@ -23,11 +29,24 @@ Verified against the build, not mocked.
 
 **Do these or the video will have a 40-second hole in it.**
 
-1. Open **https://victornguyen7.github.io/LabLoop/setup/** and wait until the
-   loading banner disappears. The first visit downloads the Python runtime. Do
-   **not** start recording until it is gone.
-2. Clear old runs so History is believable: devtools console →
-   `localStorage.clear()`, reload, and let it warm up **again**.
+1. **Seed the other fields.** Open
+   https://victornguyen7.github.io/LabLoop/history/, open the devtools console,
+   and run:
+
+   ```js
+   fetch('/LabLoop/demo-runs.json')
+     .then(r => r.json())
+     .then(d => { localStorage.setItem('labloop.runs.v1', JSON.stringify(d)); location.reload(); })
+   ```
+
+   History should now list three runs: a perovskite film, a qPCR assay and a CHO
+   cell culture. This replaces anything already stored, so do it **first**. The
+   chemistry run you create during the demo joins them, which is what puts four
+   fields on screen in beat 4.
+
+2. Go to **/setup/** and wait until the loading banner disappears. The first
+   visit downloads the Python runtime. Do **not** start recording until it is
+   gone.
 3. Record at 1440×900 or larger. The plate map and response surface sit
    side-by-side and collapse on a narrow window.
 4. Browser zoom to 110%. The condition table is small at native size.
@@ -41,16 +60,16 @@ Verified against the build, not mocked.
 **On screen:** the New run form, template already filled. Don't scroll. Let them
 read **420 conditions in the pool**.
 
-> A chemist optimising a reaction has four knobs — temperature, base, catalyst,
-> solvent. That alone is 420 combinations. Add two more and you're in the
-> thousands.
+> Every lab optimises something — media for a cell line, an assay's conditions,
+> the anneal on a thin film, a reaction's catalyst. Always the same shape: a few
+> knobs, a few settings each, one number you want to move.
 >
-> Nobody runs thousands of reactions. So someone picks a dozen by intuition, finds
-> one that works, and ships it — never knowing what they walked past.
+> Four knobs is already hundreds of combinations. Six is thousands. Nobody runs
+> thousands, so someone picks a dozen by intuition, finds one that works, and
+> ships it — never knowing what they walked past.
 >
-> Self-driving labs fix this, but *Nature Synthesis* named their blocker: cost and
-> accessibility. Most labs have the hands, not the robot. LabLoop is that decision
-> layer on its own.
+> Self-driving labs fix this. Most labs can't afford one. LabLoop is the decision
+> layer by itself.
 
 ---
 
@@ -63,8 +82,8 @@ The only beat judges score the product on. Keep talking while things load.
 **Do:** scroll the form slowly, top to bottom. Pause on the goal row.
 
 > You describe the experiment once: what you can vary, and what better means.
-> Maximise yield, target 85%. Nothing is parsed from prose — you declare the
-> ranges, because guessing a chemist's ranges gives you a plate nobody can run.
+> This one's a coupling reaction — but the model never sees chemistry. It sees
+> four variables and a number to maximise.
 
 **Do:** click **Start run → design batch**.
 
@@ -92,27 +111,22 @@ The only beat judges score the product on. Keep talking while things load.
 
 **Do:** click **File results → design next batch**.
 
-### 1:30 – 1:50 · The payoff
+### 1:30 – 2:00 · The payoff
 
 **On screen:** round 2. **All eight picks are HATU / THF.**
 
-> There it is. From eight scattered points it has worked out that catalyst and
-> solvent are what matter — every condition on the next plate is HATU in THF — and
-> it's walking temperature and equivalents around the best one it's seen.
+> There it is. From eight scattered points it has worked out which two variables
+> matter — every condition on the next plate is HATU in THF — and it's walking
+> temperature and equivalents around the best one it's seen.
 >
 > And it tells you what it expects, with an error bar. Fifty-one percent, plus or
 > minus nineteen. It isn't confident yet, and it doesn't pretend to be.
 
-**Do:** scroll down once, smoothly, to the plate map and response surface. Say
-nothing for two seconds — let them look.
+**Do:** scroll down once, smoothly, to the plate map and response surface. Pause
+two seconds — let them look.
 
-### 1:50 – 2:00 · History
-
-**Do:** click **History**, open the run, drag the scrubber back one round.
-
-> Every run is kept. Walk back through any campaign and see what the model
-> predicted *at the time*, next to what you measured. Predictions are frozen when
-> made — an audit trail, not a reconstruction.
+> Underneath is the whole run: the plate, the response surface, best-so-far
+> against your target. Every round adds a column.
 
 ---
 
@@ -127,24 +141,31 @@ nothing for two seconds — let them look.
 > The model error-bars every condition you haven't tried, and spends the next plate
 > where that bar is widest and the value might be high.
 >
-> Replayed against 3,955 published reactions with the answers sealed: within 5% of
-> the optimum in a median of **28 experiments, on 20 seeds out of 20**.
+> Our hardest evidence is chemistry, because that's where the public data is:
+> 3,955 published reactions, answers sealed, within 5% of the optimum in a median
+> of **28 experiments, 20 seeds out of 20**.
 
 ---
 
 ## Beat 4 — Who else needs it, what is next (2:30 – 3:00)
 
-**On screen:** back to New run, fields cleared.
+**Do:** click **History**. Four runs are listed. Let them sit on screen while you
+talk — this shot is the argument.
 
-> Nothing here is specific to chemistry — just variables, ranges, and a number to
-> move. We ran it on antibody titre in cell culture: target cleared at experiment
-> 21 of 1,575.
+> Which is why this isn't a chemistry tool.
 >
-> It has a failure mode we measured rather than hid: past a plate noise of sd 15 it
-> does worse than random. That's in the docs, with the table.
+> Same software, four fields: a perovskite anneal, a qPCR assay, antibody titre in
+> cell culture, and the reaction you just watched. Nothing changed but the
+> variables.
 >
-> Next is a stopping rule: when is the answer good enough to stop paying for
-> plates. It runs in your browser — nothing you type is uploaded.
+> It has a measured failure mode, not a hidden one: past a plate noise of sd 15 it
+> does worse than random. It's in the docs, with the table.
+>
+> Next is a stopping rule — when is the answer good enough to stop paying for
+> plates. Runs in your browser; nothing you type is uploaded.
+
+**Do:** if you have the seconds, open the CHO run and drag the scrubber back one
+round — it shows predictions frozen as they were made.
 
 ---
 
@@ -153,14 +174,22 @@ nothing for two seconds — let them look.
 Cut in this order:
 
 1. Beat 1, paragraph 2 — the form on screen already makes the point.
-2. Beat 2, the History section at 1:50. Keep it only if the run looks clean.
+2. Beat 2, the last line about the overall view. The scroll says it for you.
 3. Beat 3, the EDBO+ sentence.
-4. Beat 4, the cell-culture example.
+4. Beat 4, the scrubber at the end.
 
-**Never cut** the empty prediction column (beat 2) or the 20-of-20 (beat 3). One
-shows the model refusing to bluff; the other is the entire result.
+**Never cut** the empty prediction column (beat 2), the 20-of-20 (beat 3), or the
+four runs in History (beat 4). Those are the three things that are hard to fake:
+a model that declines to bluff, a measured result, and breadth you can see.
 
 ## Questions you will get
+
+**"Have you actually validated this outside chemistry?"** Be straight. The
+20-seed benchmark is chemistry, because published full-factorial screens are. The
+other three runs are the real model driven against hidden response surfaces
+standing in for instruments we don't have: they show the software is
+domain-agnostic, not that it beats a bioprocess expert. Claiming more would be
+claiming something we haven't measured.
 
 **"Why is it proposing conditions it predicts are *worse* than your best?"**
 Round 2 predicts ~51% when you've already measured 71%. That is correct: with 8
@@ -188,4 +217,5 @@ grid point. A value outside your declared range is refused, not clamped — an
 under Pyodide; there is no server to upload to. See
 [architecture.md](architecture.md#running-the-model-in-the-browser).
 
+The three seeded runs are built by `uv run python scripts/seed_demo_runs.py`.
 Every figure quoted here is in [results.md](results.md).

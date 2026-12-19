@@ -3,6 +3,12 @@
 Three ways in: the website, a local interface, or the CLI. All three run the same
 model.
 
+LabLoop asks for variables, their ranges or choices, and one number you want to
+move. It has no idea what field you are in — the worked examples below are a
+coupling reaction, but `scripts/seed_demo_runs.py` builds the same loop over a
+perovskite anneal, a qPCR assay and a CHO cell culture without changing a line of
+the model.
+
 ## The website
 
 **https://victornguyen7.github.io/LabLoop/** — nothing to install. The model runs
