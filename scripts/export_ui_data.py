@@ -17,18 +17,13 @@ from pathlib import Path
 import numpy as np
 from sklearn.exceptions import ConvergenceWarning
 
-from labloop import Campaign
 from labloop.benchmark import noise_study, sweep
-from labloop.benchplan import ROWS, well_names
-from labloop.datasets import campaign_inputs
 
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 DATASET = "buchwald_hartwig"
 BATCH = 8
 ROUNDS = 10
-SEED = 0
-ROW_VAR, COL_VAR = "ligand", "additive"
 
 
 def out_dir() -> Path:
@@ -45,109 +40,6 @@ def _round_floats(obj, places: int = 3):
     if isinstance(obj, list):
         return [_round_floats(v, places) for v in obj]
     return obj
-
-
-def export_campaign() -> dict:
-    space, oracle = campaign_inputs(DATASET, seed=SEED)
-    c = Campaign(space, oracle, objective="yield", batch_size=BATCH, policy="labloop", seed=SEED)
-
-    rounds = []
-    surfaces = []
-    for _ in range(ROUNDS):
-        s = c.propose()
-        mu, sd = s.mu, s.sd
-        r = c.observe(s)
-
-        # One plate column per round, the way a campaign actually fills a plate:
-        # a batch of 8 is exactly rows A-H. Controls are plate-level (column 12),
-        # not per-column, so they do not collide with a full column of picks.
-        wells = well_names(len(r.idx), column=r.number, rows=ROWS)
-        picks = [
-            {
-                "index": int(i),
-                "well": wells[k],
-                "condition": {kk: str(vv) for kk, vv in space.describe(int(i)).items()},
-                "predicted": float(r.predicted_mu[k]),
-                "predictedSd": float(r.predicted_sd[k]),
-                "measured": float(r.measured[k]),
-            }
-            for k, i in enumerate(r.idx)
-        ]
-        rounds.append(
-            {
-                "number": r.number,
-                "reason": r.reason,
-                "timestamp": r.timestamp.isoformat(timespec="seconds"),
-                "experimentsUsed": int(c.oracle.calls),
-                "bestSoFar": float(np.max(c.y_obs)),
-                "picks": picks,
-            }
-        )
-        surfaces.append((mu, sd))
-
-    # The slice the scientist ends up caring about: hold the best-found aryl halide
-    # and base fixed, vary ligand against additive. Chosen from observed data, never
-    # from the sealed outcome column.
-    best = space.describe(c.best_index)
-    fixed = {k: str(v) for k, v in best.items() if k not in (ROW_VAR, COL_VAR)}
-
-    table = space.table
-    mask = np.ones(len(table), dtype=bool)
-    for col, val in fixed.items():
-        mask &= table[col].astype(str).to_numpy() == val
-    sl = np.flatnonzero(mask)
-
-    row_levels = sorted(table[ROW_VAR].astype(str).unique().tolist())
-    col_levels = sorted(table[COL_VAR].astype(str).unique().tolist())
-    pos = {(str(table.at[i, ROW_VAR]), str(table.at[i, COL_VAR])): int(i) for i in sl}
-
-    grid_index = [[pos.get((r, cc), -1) for cc in col_levels] for r in row_levels]
-
-    for rnd, (mu, sd) in zip(rounds, surfaces):
-        if mu is None:
-            rnd["surface"] = None  # seed design: there is no model yet, so show none
-            continue
-        rnd["surface"] = {
-            "mu": [[float(mu[i]) if i >= 0 else None for i in row] for row in grid_index],
-            "sd": [[float(sd[i]) if i >= 0 else None for i in row] for row in grid_index],
-        }
-
-    truth = [
-        [float(oracle._y[i]) if i >= 0 else None for i in row]  # noqa: SLF001
-        for row in grid_index
-    ]
-
-    return {
-        "dataset": DATASET,
-        "title": "Dreher-Doyle Buchwald-Hartwig C-N coupling",
-        "objective": "yield",
-        "unit": "%",
-        "optimum": float(oracle.true_optimum),
-        "poolSize": int(len(space)),
-        "batchSize": BATCH,
-        "policy": "labloop",
-        "variables": [
-            {"name": v.name, "kind": v.kind, "levels": [str(x) for x in v.levels]}
-            for v in space.variables
-        ],
-        "slice": {
-            "rowVar": ROW_VAR,
-            "colVar": COL_VAR,
-            "fixed": fixed,
-            "rows": row_levels,
-            "cols": col_levels,
-            "index": grid_index,
-            # Revealed only on the replay's final frame, so a viewer can see what
-            # the loop was searching for. Never read by the model.
-            "truth": truth,
-        },
-        "rounds": rounds,
-        "best": {
-            "condition": {k: str(v) for k, v in best.items()},
-            "value": float(c.best_value),
-            "experiments": int(c.oracle.calls),
-        },
-    }
 
 
 def export_benchmark() -> dict:
@@ -243,7 +135,6 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     for name, payload in (
-        ("campaign", export_campaign()),
         ("benchmark", export_benchmark()),
         ("noise", export_noise()),
     ):
