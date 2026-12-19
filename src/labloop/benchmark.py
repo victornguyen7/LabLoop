@@ -47,6 +47,7 @@ def run_campaign(
     batch_size: int = 8,
     n_rounds: int = 6,
     noise: float = 0.0,
+    objective: str = "yield",
 ) -> Campaign:
     """Run one campaign.
 
@@ -55,11 +56,13 @@ def run_campaign(
     experiments. The oracle is rebuilt per campaign, so its call counter starts at
     zero and the noise draw is seed-specific.
     """
-    space, oracle = campaign_inputs(dataset, subset=subset, noise=noise, seed=seed)
+    space, oracle = campaign_inputs(
+        dataset, subset=subset, noise=noise, seed=seed, objective=objective
+    )
     c = Campaign(
         space,
         oracle,
-        objective="yield",
+        objective=objective,
         batch_size=batch_size,
         policy=policy,
         seed=seed,
@@ -82,6 +85,34 @@ def true_curve(c: Campaign) -> np.ndarray:
         np.where(measured >= np.maximum.accumulate(measured), np.arange(len(measured)), 0)
     )
     return truth[champion]
+
+
+# -- repeatability ----------------------------------------------------------
+def repeatability(oracle, idx: int, n: int = 8) -> dict:
+    """Repeat one condition ``n`` times and report the spread.
+
+    That spread is the measurement uncertainty, and it is the number to compare a
+    round-to-round improvement against: a gain smaller than this is not a finding.
+    It goes through ``run`` like any other experiment, so the replicates spend
+    budget -- replicates cost bench time, and pretending otherwise would be the
+    same leak the oracle boundary exists to prevent.
+
+    On a dataset replay with ``noise=0`` the spread is exactly zero by
+    construction: the published table has one measurement per condition, so there
+    is nothing to re-measure. Report that rather than hiding it -- it is why the
+    noise study injects a readout model and why the assay oracle draws replicate
+    control wells.
+    """
+    y = oracle.run([int(idx)] * int(n))
+    return {
+        "condition_index": int(idx),
+        "replicates": int(n),
+        "mean": float(y.mean()),
+        "sd": float(y.std(ddof=1)) if n > 1 else float("nan"),
+        "min": float(y.min()),
+        "max": float(y.max()),
+        "range": float(y.max() - y.min()),
+    }
 
 
 # -- the sweep --------------------------------------------------------------
@@ -194,12 +225,22 @@ def sweep(
     n_rounds: int = 6,
     subset: dict | None = None,
     noise: float = 0.0,
+    objective: str = "yield",
+    score: str = "measured",
     verbose: bool = True,
 ) -> Sweep:
-    """Run every policy over every seed through the identical loop."""
+    """Run every policy over every seed through the identical loop.
+
+    ``score="measured"`` plots the best value the campaign read off the plate.
+    ``score="truth"`` plots what that same condition is actually worth. They are
+    identical on a noiseless dataset replay and they must not be confused anywhere
+    else: a Z-prime estimated from four replicates, or a noisy yield, lets the
+    measured curve climb above the true optimum, which is lucky error and not a
+    discovery.
+    """
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
     seeds = list(range(n_seeds))
-    space, oracle = campaign_inputs(dataset, subset=subset)
+    space, oracle = campaign_inputs(dataset, subset=subset, objective=objective)
     if verbose:
         print(f"{dataset}: {space}")
         print(
@@ -211,11 +252,12 @@ def sweep(
 
     curves: dict[str, np.ndarray] = {}
     for policy in policies:
+        runs = (
+            run_campaign(policy, s, dataset, subset, batch_size, n_rounds, noise, objective)
+            for s in seeds
+        )
         curves[policy] = np.vstack(
-            [
-                run_campaign(policy, s, dataset, subset, batch_size, n_rounds, noise).best_so_far()
-                for s in seeds
-            ]
+            [true_curve(c) if score == "truth" else c.best_so_far() for c in runs]
         )
         if verbose:
             final = curves[policy][:, -1]
@@ -223,7 +265,7 @@ def sweep(
 
     return Sweep(
         dataset=dataset,
-        objective="yield",
+        objective=objective,
         curves=curves,
         optimum=oracle.true_optimum,
         pool_size=len(space),
@@ -373,11 +415,17 @@ def plot(sw: Sweep, path: Path | None = None, within: float = 0.05) -> Path:
     ax.grid(alpha=0.2, lw=0.5)
     fig.tight_layout()
 
-    path = path or exports_dir() / f"benchmark_{sw.dataset}.png"
+    path = path or exports_dir() / f"benchmark_{_stem(sw)}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)
     return path
+
+
+def _stem(sw: Sweep) -> str:
+    """Export filename stem. The objective is part of it or a Z-prime sweep would
+    silently overwrite the yield results it is not comparable with."""
+    return sw.dataset if sw.objective == "yield" else f"{sw.dataset}_{sw.objective}"
 
 
 def save(sw: Sweep, within: float = 0.05) -> dict[str, Path]:
@@ -385,8 +433,8 @@ def save(sw: Sweep, within: float = 0.05) -> dict[str, Path]:
     out = exports_dir()
     out.mkdir(parents=True, exist_ok=True)
     paths = {
-        "curves": out / f"benchmark_{sw.dataset}_curves.csv",
-        "summary": out / f"benchmark_{sw.dataset}_summary.csv",
+        "curves": out / f"benchmark_{_stem(sw)}_curves.csv",
+        "summary": out / f"benchmark_{_stem(sw)}_summary.csv",
     }
     sw.curves_frame().to_csv(paths["curves"], index=False)
     sw.summary(within).to_csv(paths["summary"])
@@ -401,6 +449,20 @@ def main() -> None:
     p.add_argument("--rounds", type=int, default=6)
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--noise", type=float, default=0.0, help="measurement noise sd")
+    p.add_argument(
+        "--objective",
+        default="yield",
+        choices=["yield", "zprime"],
+        help="yield replays the published measurements; zprime scores assay quality "
+        "from simulated control replicates over the same condition space",
+    )
+    p.add_argument(
+        "--repeat",
+        type=int,
+        default=0,
+        help="after the sweep, re-measure the best condition this many times and "
+        "report the spread (the measurement uncertainty)",
+    )
     p.add_argument("--within", type=float, default=0.05, help="target band below the optimum")
     p.add_argument("--no-save", action="store_true")
     p.add_argument(
@@ -435,10 +497,26 @@ def main() -> None:
         batch_size=a.batch,
         n_rounds=a.rounds,
         noise=a.noise,
+        objective=a.objective,
+        # A Z-prime read off four replicates overstates itself, so the curve that
+        # means anything is the one scored against the true control distributions.
+        score="truth" if a.objective == "zprime" else "measured",
     )
 
-    print(f"\n{sw.summary(a.within).to_string(float_format=lambda v: f'{v:.1f}')}")
+    print(f"\n{sw.summary(a.within).to_string(float_format=lambda v: f'{v:.3g}')}")
     print(f"\n{sw.headline(a.within)}")
+
+    if a.repeat:
+        c = run_campaign(
+            "labloop", 0, a.dataset, None, a.batch, a.rounds, a.noise, a.objective
+        )
+        r = repeatability(c.oracle, c.best_index, a.repeat)
+        print(
+            f"\nRepeatability of the best condition (index {r['condition_index']}, "
+            f"seed 0): {r['replicates']} repeats, {r['mean']:.3g} +/- {r['sd']:.3g} "
+            f"{a.objective}, range {r['range']:.3g}."
+        )
+
     if not a.no_save:
         for what, path in save(sw, a.within).items():
             print(f"  wrote {what:8s} {path}")

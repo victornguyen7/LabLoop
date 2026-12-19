@@ -165,9 +165,10 @@ export function CompareView({
           as genuine quality, so the two come apart.
         </p>
         <p className="mb-4 max-w-3xl text-sm text-ink-2">
-          The loop is hurt <em>more</em> by this than random is, because sampling where values
-          are high harvests more lucky draws: its advantage falls from +6.2 points at sd 0 to
-          −1.2 at sd 20, crossing over near sd 18.
+          The loop overstates itself <em>more</em> than random does, because sampling where
+          values are high harvests more lucky draws: at sd 2 it claims 100.9 on a 100-point
+          scale. Its real advantage narrows under noise — +6.2 points at sd 0 to +3.2 at
+          sd 10 — but on these runs it does not cross over within sd 20.
         </p>
 
         <NoiseGap n={n} />
@@ -210,10 +211,10 @@ export function CompareView({
               ~50 points. The two separate only late.
             </li>
             <li>
-              <strong className="font-medium">A noisy readout breaks this.</strong> At a plate
-              noise of sd 2 the loop reports a yield it cannot reproduce, and past roughly sd 18
-              it does worse than random sampling. That is the failure mode, measured rather than
-              asserted.
+              <strong className="font-medium">A noisy readout breaks the reported number.</strong>{" "}
+              At a plate noise of sd 2, 14 of 20 campaigns report a yield above 100% — a value
+              that cannot exist. The condition found is still good; the number on the screen is
+              not. That is the failure mode, measured rather than asserted.
             </li>
             <li>
               <strong className="font-medium">HTE tables skew high.</strong> These screens were

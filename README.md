@@ -77,14 +77,15 @@ shelf. Knowing their outcomes is not. Only `Oracle.run()` touches the outcome co
 | Module | What it holds |
 | --- | --- |
 | `space.py` | `Variable`, `ConditionSpace` — the candidate pool and its feature matrix |
-| `oracle.py` | `DatasetOracle`, `ManualOracle`, `SimulatorOracle` behind one interface |
+| `oracle.py` | `DatasetOracle`, `ManualOracle`, `SimulatorOracle`, `AssayOracle` behind one interface |
+| `objectives.py` | Z-prime and signal-to-background: what the loop is told to maximise |
 | `surrogate.py` | The GP, refit each round |
-| `acquisition.py` | Expected improvement, diversity filter, space-filling seed design |
+| `acquisition.py` | Ranking, expected improvement, diversity filter, space-filling seed design |
 | `policies.py` | `labloop`, `random`, `greedy` — the only thing the baselines change |
 | `campaign.py` | The suggest → observe → refit loop, with an auditable history |
 | `benchplan.py` | Plate maps with controls, CSV and printable export |
 | `datasets/` | Dataset replay: the Dreher–Doyle and Pfizer HTE tables |
-| `benchmark.py` | The policy sweep over many seeds, the curves, and the noise study |
+| `benchmark.py` | The policy sweep over many seeds, the curves, repeatability, the noise study |
 
 The interface lives in `frontend/` (Next.js). See `frontend/README.md`.
 
@@ -96,6 +97,7 @@ uv run labloop-fetch-data          # downloads the HTE source files
 uv run pytest
 
 uv run labloop-benchmark --seeds 20 --rounds 10  # the benchmark, to exports/
+uv run labloop-benchmark --objective zprime --repeat 8   # assay quality + repeatability
 uv run labloop-benchmark --noise-levels 0 2 5 10 20   # the failure mode
 uv run python scripts/export_ui_data.py         # data for the interface
 
@@ -111,14 +113,57 @@ only how the batch is chosen differs. 20 seeds, 80 experiments, batch 8.
 
 | policy | best yield | reached within 5% of optimum | median experiments to target |
 | --- | --- | --- | --- |
-| **labloop** | **99.1 +/- 1.6** | **19/20** | **48** |
-| greedy | 97.0 +/- 4.1 | 15/20 | 52 |
+| **labloop** | **99.0 +/- 1.6** | **19/20** | **34** |
+| greedy | 97.6 +/- 3.6 | 17/20 | 40 |
 | random | 92.9 +/- 5.4 | 9/20 | >80 |
 
-A full factorial screen of this space is 3,955 reactions, so 48 experiments is a
-98.8% reduction. On the Pfizer Suzuki-Miyaura screen (5,760 conditions) the median is
-26 experiments, 20/20 seeds -- but there **labloop ties greedy** (99.3 vs 99.2) and
+A full factorial screen of this space is 3,955 reactions, so 34 experiments is a
+99.1% reduction. On the Pfizer Suzuki-Miyaura screen (5,760 conditions) the median is
+26 experiments, 20/20 seeds -- but there **labloop ties greedy** (99.17 vs 99.16) and
 only random trails. That problem is easy enough that exploration buys nothing.
+
+### Assay quality, not raw signal
+
+Yield is the wrong objective for an assay: the loudest condition is not the most
+usable one. `--objective zprime` optimises the Z-prime factor,
+`1 - 3(sd_pos + sd_neg) / |mean_pos - mean_neg|`, computed from four replicate
+positive and negative control wells per condition -- which is what makes the controls
+on the bench plan load-bearing rather than decorative.
+
+| policy | best Z-prime | reached within 5% of optimum | median experiments to target |
+| --- | --- | --- | --- |
+| **labloop** | **0.876 +/- 0.024** | **19/20** | **19** |
+| greedy | 0.868 +/- 0.028 | 17/20 | 20 |
+| random | 0.850 +/- 0.056 | 16/20 | 22 |
+
+**Stated plainly: this readout is simulated.** Every published HTE table here measures
+each condition exactly once, so there is no real-data Z-prime to replay. The condition
+space is real, the control replicates are not. The yield benchmark above is the one
+that rests on published measurements.
+
+Two independent hidden surfaces drive it -- a signal window and a variability surface
+-- so the best assay is deliberately not the loudest condition: on the full pool the
+Z-prime optimum is 0.91 at a mid-signal condition, while the highest-signal condition
+scores 0.72. An optimiser chasing raw signal walks straight past it.
+
+Curves here are scored against the true control distributions, not the measured
+Z-prime. A Z-prime estimated from four replicates overstates itself the same way a
+noisy yield does -- measured, the mean best reads 0.956 against a true optimum of
+0.912, which is impossible. Only the truth-scored curve is quoted.
+
+### Repeatability
+
+`--repeat 8` re-measures the best condition and reports the spread, which is the
+measurement uncertainty a round-to-round gain has to beat:
+
+```
+Repeatability of the best condition (index 813, seed 0):
+8 repeats, 0.883 +/- 0.023 zprime, range 0.075
+```
+
+On a noiseless dataset replay the spread is exactly zero, because the published table
+holds one measurement per condition and there is nothing to re-measure. That is
+reported rather than hidden -- it is why the noise study below injects a readout model.
 
 Reporting note: experiments-to-target is a median over *all* seeds, with seeds that
 never arrived counted as censored rather than dropped. Taking it over the arrivals
@@ -132,23 +177,34 @@ condition it would hand the scientist against ground truth:
 
 | noise sd | reported | actual | overstated | campaigns claiming >100% |
 | --- | --- | --- | --- | --- |
-| 0 | 99.1 | 99.1 | 0.0 | 0/20 |
-| 2 | 100.2 | 98.0 | 2.2 | **14/20** |
-| 5 | 104.0 | 96.6 | 7.4 | 16/20 |
-| 10 | 109.5 | 93.6 | 15.9 | 19/20 |
-| 20 | 125.8 | 85.3 | 40.5 | 19/20 |
+| 0 | 99.0 | 99.0 | 0.0 | 0/20 |
+| 2 | 100.9 | 98.7 | 2.2 | **14/20** |
+| 5 | 104.4 | 97.3 | 7.1 | 19/20 |
+| 10 | 110.8 | 94.2 | 16.6 | 19/20 |
+| 20 | 130.2 | 90.7 | 39.5 | 20/20 |
 
 Keeping the best *measured* well selects for lucky error as well as genuine quality,
 so at a realistic plate noise of sd 2, 14 of 20 campaigns report a physically
-impossible yield. The loop is hurt *more* by noise than random is, because it
-deliberately samples where values are high: its advantage decays from +6.2 points at
-sd 0 to **-1.2 at sd 20**, crossing over near sd 18.
+impossible yield. **The number on the screen is the thing that breaks, not the
+condition found.** The loop overstates itself more than random does, because it
+deliberately samples where values are high (+39.5 points at sd 20 against random's
++33.5), and its real advantage narrows from +6.2 at sd 0 to +3.2 at sd 10 -- but on
+these runs it does not fall behind random anywhere up to sd 20.
 
 A second known limitation: in the one-hot categorical feature space the GP posterior
 standard deviation is near-saturated at 8-40 points (`median(sd) ~ max(sd)`), so
 expected improvement ranks conditions almost identically to the predicted mean until
-the model has ~50 points. That is why labloop and greedy overlap early. Per-dimension
+the model has ~50 points. That is why labloop and greedy stay close. Per-dimension
 length scales (ARD) were tested and did not fix it.
+
+A third, found while adding the above: ranking in a one-hot space is tie-dominated --
+among the top 200 predicted means only ~77 values are distinct, because conditions the
+kernel cannot tell apart get the same posterior. Ties are now broken by a seeded coin
+toss in one shared `rank()`, so the benchmark reproduces run to run. Breaking them by
+index instead looks tidier and is a silent cheat: the condition table is sorted by aryl
+halide then ligand, and preferring the lower index moved the headline from a median of
+48 experiments to 37 -- a gain bought from row order, not from the model. The 34 above
+is from the unbiased tie-break.
 
 
 ## Data

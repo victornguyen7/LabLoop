@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..oracle import DatasetOracle
+from ..oracle import AssayOracle, DatasetOracle
 from ..space import ConditionSpace
 from .fetch import raw_dir
 
@@ -172,7 +172,8 @@ def campaign_inputs(
     subset: dict[str, object] | None = None,
     noise: float = 0.0,
     seed: int | None = None,
-) -> tuple[ConditionSpace, DatasetOracle]:
+    objective: str = "yield",
+) -> tuple[ConditionSpace, DatasetOracle | AssayOracle]:
     """Split a dataset into a condition space the model sees and a sealed oracle.
 
     This is where the no-leakage rule is enforced: the outcome column goes into the
@@ -180,6 +181,11 @@ def campaign_inputs(
 
     ``subset`` fixes variables to one level, e.g. ``{"aryl_halide": "2-iodopyridine"}``,
     which narrows a 3,955-condition screen to a demo-sized slice.
+
+    ``objective="zprime"`` swaps the published yield column for a simulated assay
+    readout over the same condition space, because these tables measure each
+    condition exactly once and Z-prime needs control replicates. ``noise`` is
+    ignored there: the replicate draw is the measurement model.
     """
     if name not in DATASETS:
         raise KeyError(f"unknown dataset {name!r}; have {sorted(DATASETS)}")
@@ -198,5 +204,8 @@ def campaign_inputs(
     conditions = df.drop(columns=[spec["objective"]])
 
     space = ConditionSpace.from_table(conditions, variables)
-    oracle = DatasetOracle(y, noise=noise, seed=seed)
-    return space, oracle
+    if objective == "zprime":
+        return space, AssayOracle(space.X, seed=seed)
+    if objective != spec["objective"]:
+        raise KeyError(f"unknown objective {objective!r}; have 'yield' or 'zprime'")
+    return space, DatasetOracle(y, noise=noise, seed=seed)

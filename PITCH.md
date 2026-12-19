@@ -192,10 +192,13 @@ Ranked by how well they survive a hostile question. Lead with 1 and 2.
    added automatically, reagent totals, printable + CSV. A real plate always carries
    controls; emitting them unprompted shows the workflow is understood. *This is the
    single thing no competitor in our square does.*
-2. **Assay quality is the objective, not just yield.** Optimising Z-prime or
-   signal-to-background targets an assay that is *fit for use*. Z-prime = 1 −
-   3(sd_pos + sd_neg)/|mean_pos − mean_neg|, with >0.5 generally treated as
-   acceptable. This is the answer to the QC judge (Gang Liu).
+2. **Assay quality is the objective, not just yield.** Z-prime = 1 −
+   3(sd_pos + sd_neg)/|mean_pos − mean_neg|, >0.5 generally treated as acceptable,
+   computed from four replicate positive and negative controls per condition. Built
+   and benchmarked, not planned: `--objective zprime`. Two independent hidden
+   surfaces mean the best assay is *not* the loudest condition (0.91 at mid-signal
+   against 0.72 at peak signal), so chasing raw yield walks past it. This is the
+   answer to the QC judge (Gang Liu).
 3. **Auditability by construction.** Every round exported with conditions,
    predictions, measured results and timestamps. The sealed-oracle boundary is
    enforced *in code* (`oracle.calls` is the budget counter), so "did you leak the
@@ -217,16 +220,22 @@ From `uv run python -m labloop.benchmark`, 20 seeds, 80 experiments, batch 8.
 
 | policy | best yield | reached ≤5% of optimum | median experiments to target |
 | --- | --- | --- | --- |
-| **labloop** | **99.1 ± 1.6** | **19/20** | **48** |
-| greedy | 97.0 ± 4.1 | 15/20 | 52 |
+| **labloop** | **99.0 ± 1.6** | **19/20** | **34** |
+| greedy | 97.6 ± 3.6 | 17/20 | 40 |
 | random | 92.9 ± 5.4 | 9/20 | >80 |
 
-> Found a condition within 5% of the global optimum in a median of 48 experiments
-> (19/20 seeds). A full factorial screen is 3,955 reactions — a **98.8% reduction**.
+> Found a condition within 5% of the global optimum in a median of 34 experiments
+> (19/20 seeds). A full factorial screen is 3,955 reactions — a **99.1% reduction**.
 
 **Pfizer Suzuki–Miyaura** — 5,760 conditions: median 26 experiments, 20/20 seeds,
-**99.5% reduction**. But **labloop 99.3 ± 0.9 ties greedy 99.2 ± 0.9.** Only random
+**99.5% reduction**. But **labloop 99.17 ± 0.85 ties greedy 99.16 ± 0.90.** Only random
 trails. Report it that way.
+
+**Assay quality (Z-prime)** — same 3,955-condition space, simulated control
+replicates: labloop **0.876 ± 0.024**, 19/20 seeds, median **19 experiments**; greedy
+0.868, 17/20; random 0.850, 16/20. Say unprompted that the readout is simulated —
+the published tables measure each condition once, so there is no real-data Z-prime to
+replay. The condition space is real; the control wells are not.
 
 ---
 
@@ -266,7 +275,7 @@ academic judges will notice.
 | 2 | Problem | 15s | OVAT persists in academic publishing and methodology training **[A]**. The blocker is a missing entry-level starting point, not disagreement **[A]**. |
 | 3 | Gap | 10s | $200M to Toronto for self-driving labs **[A]**; a 2026 *Nature Synthesis* paper frames adoption as limited by cost, infrastructure and accessibility **[A]**. |
 | 4 | Live demo | 45s | Define a run → 8 conditions → enter results → heatmap sharpens → round 2 beats round 1 → reveal hidden optimum. |
-| 5 | Evidence | 25s | 98.8% reduction, 19/20 seeds, 20 seeds per policy, beats random *and* greedy. Name the Suzuki tie. |
+| 5 | Evidence | 25s | 99.1% reduction, 19/20 seeds, 20 seeds per policy, beats random *and* greedy. Name the Suzuki tie. |
 | 6 | Honest scope | 10s | One round run by hand. GP uncertainty saturates in categorical space. Robot integration next. |
 | 7 | Vision | 15s | Any lab that cannot afford automation can still get automated experimental design. |
 
@@ -304,7 +313,10 @@ the physical-round footage — it matters more to them than to the academics.
 > weaknesses of BO generally.
 
 **"How do you know the measurement is trustworthy?"** *(Gang Liu)*
-> Z-prime objective, controls on every plate, repeatability spread, timestamped CSV.
+> Z-prime objective, controls on every plate, repeatability spread (8 repeats of the
+> best condition: 0.883 ± 0.023), timestamped CSV. And the limit stated first: on a
+> noiseless dataset replay the repeat spread is zero by construction, because the
+> published table holds one measurement per condition.
 
 **"Plate-to-plate variability, edge effects?"** *(Gang Liu)*
 > Not modelled. A plate-ID random effect and avoiding edge wells is the next step.

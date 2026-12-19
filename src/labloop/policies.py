@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .acquisition import diverse_topk, expected_improvement, seed_design
+from .acquisition import diverse_topk, expected_improvement, rank, seed_design
 from .surrogate import fit_gp, predict
 
 
@@ -78,12 +78,12 @@ def suggest(
 
     if policy == "greedy":
         score = mu[free]
-        picks = free[np.argsort(-score)[:batch_size]]
+        picks = free[rank(score, rng)[:batch_size]]
         return Suggestion(picks, mu, sd, reason="greedy: highest predicted mean")
 
     if policy != "labloop":
         raise ValueError(f"unknown policy: {policy!r}")
 
     ei = expected_improvement(mu[free], sd[free], best=float(np.max(y_obs)))
-    local = diverse_topk(ei, X_pool[free], batch_size, min_sep=min_sep)
+    local = diverse_topk(ei, X_pool[free], batch_size, min_sep=min_sep, rng=rng)
     return Suggestion(free[local], mu, sd, reason="expected improvement + diversity filter")

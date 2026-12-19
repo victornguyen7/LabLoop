@@ -6,9 +6,13 @@ import type { CampaignData } from "@/lib/types";
  *
  * This was an editable form, but nothing it collected reached the backend: the
  * oracle radio, direction toggle, batch and separation sliders and the objective
- * dropdown all fed a <pre> block echoing their own state. Two of its options
- * (Z-prime, signal-to-background) are not implemented at all, and the loop only
- * maximises. A read-only panel says the same thing without implying otherwise. */
+ * dropdown all fed a <pre> block echoing their own state, and the loop only
+ * maximises. A read-only panel says the same thing without implying otherwise.
+ *
+ * Z-prime now exists as an objective (`labloop-benchmark --objective zprime`), but
+ * it is not switchable from here: the published tables carry no control replicates,
+ * so a Z-prime run uses a different oracle rather than the same campaign with a
+ * dropdown changed. Showing it as a dropdown option would imply otherwise. */
 
 const BATCH_SIZE = 8;
 const MIN_SEP = 0.12;
