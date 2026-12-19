@@ -2,6 +2,7 @@
 
 | | |
 | --- | --- |
+| [demo-script.md](demo-script.md) | The 3-minute demo video: shot list, narration, timings, and the questions judges ask |
 | [usage.md](usage.md) | How to run it — website, local, CLI, benchmark |
 | [architecture.md](architecture.md) | The sealed-oracle boundary, modules, storage, the browser port, and why each decision is what it is |
 | [stack.md](stack.md) | Every dependency and why it is there — and what was deliberately not used |

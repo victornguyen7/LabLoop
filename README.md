@@ -41,6 +41,7 @@ cd frontend && npm install && npm run dev      # :3000
 
 | | |
 | --- | --- |
+| [demo-script.md](docs/demo-script.md) | The 3-minute demo video, shot by shot |
 | [usage.md](docs/usage.md) | Website, local, CLI, benchmark |
 | [architecture.md](docs/architecture.md) | The sealed-oracle boundary, modules, the browser port |
 | [stack.md](docs/stack.md) | Dependencies, and what was deliberately not used |
