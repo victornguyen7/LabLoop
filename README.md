@@ -118,6 +118,8 @@ guessing a chemist's ranges from prose is how you get a plate nobody can run.
 
 ## The interface
 
+**Live: https://victornguyen7.github.io/LabLoop/**
+
 Five screens, and only one of them is a demo.
 
 | Screen | What it is |
@@ -139,10 +141,14 @@ Three things that are deliberate rather than unfinished:
   no budget until the numbers come back. `Undo` withdraws the last entered round and
   everything proposed after it, because a batch designed on data you have just
   withdrawn cannot stand.
-- **No CORS header on the API.** It has no authentication, and the frontend reaches
-  it through a Next.js rewrite, so it is same-origin from the browser's point of
-  view. Granting any page on the internet the right to drive a local run is not a
-  convenience worth having.
+- **One model, not two.** The published site had the obvious option of a Gaussian
+  process reimplemented in TypeScript. That is a second model to keep in step with
+  the one the benchmark measured, and the surest way to publish numbers no sweep
+  ever checked. Running the real package under Pyodide costs a slow first load and
+  buys the guarantee that the site and the benchmark are the same code.
+- **No CORS header on `labloop-server`.** It has no authentication, so granting any
+  page on the internet the right to drive a local run is not a convenience worth
+  having.
 - **Predictions are frozen when made.** Re-deriving an old plan from a
   better-informed model would quietly rewrite the record the audit trail exists to
   keep.
@@ -211,13 +217,20 @@ uv run python scripts/export_ui_data.py         # data for the interface
 
 ```
 
-The interface is two processes. The API holds nothing in memory, so start them in
-either order:
+The interface needs no backend. It runs LabLoop's own Python -- `intake.py`,
+`surrogate.py`, `server.py`, unchanged -- under Pyodide in a worker thread, so the
+model fits in your browser and nothing you type is uploaded:
 
 ```bash
-uv run labloop-server                          # the API on :8000
 cd frontend && npm install && npm run dev      # the interface on :3000
 ```
+
+The first load downloads a Python runtime with numpy, scipy, scikit-learn and
+pandas, which is tens of megabytes; the browser caches it after that. Runs are kept
+in `localStorage`.
+
+`uv run labloop-server` still serves the same operations over HTTP for anyone who
+wants to drive them from a script, and `runs/` is its on-disk store.
 
 ## Results
 

@@ -7,8 +7,8 @@ import type { BenchmarkData, NoiseData } from "./types";
  * `scripts/export_ui_data.py`. These are static on purpose: a 20-seed sweep over a
  * sealed published dataset is a finished result, not live state.
  *
- * A scientist's own runs are the opposite and go through `lib/api.ts` to the Python
- * server, because they change every time a plate comes back. */
+ * A scientist's own runs are the opposite and go through `lib/api.ts` to the model
+ * running in the browser, because they change every time a plate comes back. */
 
 export async function getBenchmark(): Promise<BenchmarkData> {
   return benchmarkJson as unknown as BenchmarkData;

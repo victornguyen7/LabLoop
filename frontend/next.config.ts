@@ -1,12 +1,18 @@
 import type { NextConfig } from "next";
 
-/* The Python API runs as a separate process (`uv run labloop-server`). Proxying it
- * under /api keeps it same-origin from the browser's point of view, so the server
- * needs no CORS header -- it has no authentication, and granting any page on the
- * internet the right to drive a local run is not a convenience worth having. */
-const API = process.env.LABLOOP_API ?? "http://127.0.0.1:8000";
+/* A static export. The model is not on a server -- it runs in the visitor's own
+ * tab under Pyodide (see lib/api.ts), so the published site is plain files and
+ * nobody's experiment data leaves their browser.
+ *
+ * basePath is empty for local development and "/LabLoop" on GitHub Pages, where
+ * the site is served from a sub-path. It is inlined at build time. */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
+  output: "export",
+  basePath,
+  trailingSlash: true,
+  images: { unoptimized: true },
   // Tailwind v4 is loaded through Turbopack rather than a PostCSS config.
   turbopack: {
     rules: {
@@ -15,9 +21,6 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
-  },
-  async rewrites() {
-    return [{ source: "/api/:path*", destination: `${API}/api/:path*` }];
   },
 };
 

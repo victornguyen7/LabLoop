@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "build": "npm run pack-python && next build",
+    "start": "next start",
+    "pack-python": "rm -f public/py/labloop.zip && cd ../src && zip -qr ../frontend/public/py/labloop.zip labloop -x '*.pyc' -x '*__pycache__*'",
+    "predev": "npm run pack-python"
   },
   "dependencies": {
     "next": "16.5.3",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fira_Code, Inter } from "next/font/google";
 
+import { ModelStatus } from "@/components/ModelStatus";
 import { Nav } from "@/components/ui/Nav";
 import "./globals.css";
 
@@ -46,12 +47,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </header>
 
             <main id="main" className="py-6">
+              <ModelStatus />
               {children}
             </main>
 
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
               <span className="label label-muted">
-                Your results stay on this machine · the model learns only what you enter
+                Runs in your browser · nothing you type is uploaded
               </span>
               <span className="label label-muted">T02 AI for Science</span>
             </footer>
