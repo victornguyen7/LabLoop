@@ -11,12 +11,9 @@ the uncertainties -- is the real model, fitted round by round on those numbers.
 
     uv run python scripts/seed_demo_runs.py
 
-Then, in the browser console on the site:
-
-    fetch('demo-runs.json').then(r => r.json()).then(d => {
-      localStorage.setItem('labloop.runs.v1', JSON.stringify(d));
-      location.reload();
-    })
+The site loads this file itself on a browser's first visit (lib/api.ts), so there
+is nothing to paste into a console. A browser that already has runs -- or that has
+been seeded once and had them deleted -- is left alone.
 """
 
 from __future__ import annotations

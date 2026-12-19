@@ -30,20 +30,19 @@ Verified against the build, not mocked.
 
 **Do these or the video will have a 40-second hole in it.**
 
-1. **Seed the other fields.** Open
-   https://victornguyen7.github.io/LabLoop/history/, open the devtools console,
-   and run:
+1. **Check the other fields are there.** Open
+   https://victornguyen7.github.io/LabLoop/history/. A browser that has never
+   visited the site seeds the five demo runs by itself, so History should list a
+   3D print, a robot gripper, a perovskite film, a qPCR assay and a CHO cell
+   culture. The chemistry run you create during the demo joins them, which is what
+   puts six fields on screen in beat 4.
+
+   If you have used the site before and they are missing, clear them back in the
+   devtools console:
 
    ```js
-   fetch('/LabLoop/demo-runs.json')
-     .then(r => r.json())
-     .then(d => { localStorage.setItem('labloop.runs.v1', JSON.stringify(d)); location.reload(); })
+   localStorage.clear(); location.reload();
    ```
-
-   History should now list five runs: a 3D print, a robot gripper, a perovskite
-   film, a qPCR assay and a CHO cell culture. This replaces anything already
-   stored, so do it **first**. The chemistry run you create during the demo joins
-   them, which is what puts six fields on screen in beat 4.
 
 2. Go to **/setup/** and wait until the loading banner disappears. The first
    visit downloads the Python runtime. Do **not** start recording until it is

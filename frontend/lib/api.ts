@@ -13,6 +13,7 @@ import type { LiveRun, RunSpec, RunSummary } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const STORAGE_KEY = "labloop.runs.v1";
+const SEEDED_KEY = "labloop.seeded.v1";
 
 export class ApiError extends Error {
   constructor(
@@ -67,6 +68,28 @@ function writeStore(store: Record<string, string>) {
   }
 }
 
+/* First visit starts with the demo runs already in History, so the site shows the
+ * loop over five fields without anyone pasting into a console. Seeded once per
+ * browser -- the flag stays set if you then delete them, so they do not come back. */
+let seeding: Promise<void> | null = null;
+
+function ensureSeeded(): Promise<void> {
+  if (seeding) return seeding;
+  seeding = (async () => {
+    if (typeof localStorage === "undefined") return;
+    if (localStorage.getItem(SEEDED_KEY) || Object.keys(readStore()).length) return;
+    try {
+      const res = await fetch(`${BASE}/demo-runs.json`);
+      if (!res.ok) return;
+      writeStore(await res.json());
+      localStorage.setItem(SEEDED_KEY, "1");
+    } catch {
+      // No demo runs is a cosmetic loss; the site works empty.
+    }
+  })();
+  return seeding;
+}
+
 function start(): Worker {
   if (worker) return worker;
   worker = new Worker(`${BASE}/py/labloop-worker.mjs`, { type: "module" });
@@ -98,7 +121,8 @@ function start(): Worker {
   return worker;
 }
 
-function call<T>(op: string, payload?: unknown): Promise<T> {
+async function call<T>(op: string, payload?: unknown): Promise<T> {
+  await ensureSeeded();
   const w = start();
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
