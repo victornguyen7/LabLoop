@@ -206,6 +206,18 @@ def run_payload(state: dict, run) -> dict:
                 "experiments": len(campaign.observed),
             }
         ),
+        "spread": state.get("spread"),
+        # What the last entered round actually bought, against the best before it.
+        # Read next to the spread: a gain smaller than the assay's own noise is not
+        # a gain, and this is the only pair of numbers that says so.
+        "lastGain": (
+            None
+            if len(done) < 2 or not curve
+            else round(
+                abs(curve[-1] - curve[-1 - len(done[-1]["results"])]),
+                4,
+            )
+        ),
         "goalReached": bool(campaign.observed) and goal.reached(run.best_value),
         "report": run.report(),
     }

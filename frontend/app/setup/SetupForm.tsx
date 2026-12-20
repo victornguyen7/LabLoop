@@ -311,7 +311,7 @@ export function SetupForm() {
             Paste a CSV with one column per variable plus a <code>{spec.objective.name}</code>{" "}
             column. Off-grid values snap to the nearest grid point; a value outside a declared
             range is refused rather than quietly clamped, and repeats of one condition are
-            averaged.
+            averaged — their spread is kept as the bar a round-to-round gain has to clear.
           </p>
           <textarea
             className="field min-h-[120px] font-mono text-xs"

@@ -156,6 +156,10 @@ def create(body: dict) -> dict:
         "spec": spec,
         "rounds": [],
     }
+    # Stored, not re-derived: the pasted rows are averaged into round 1, so by the
+    # time a run is reloaded the individual replicates are gone.
+    if run.spread:
+        state["spread"] = run.spread
     # Results handed in at creation are round 1: experiments the scientist had already
     # run before the model existed. They are history, not a plan, so they are stored
     # as entered rather than proposed.

@@ -156,12 +156,16 @@ def _snap(results: pd.DataFrame, space: ConditionSpace) -> pd.DataFrame:
     return out
 
 
-def match_results(space: ConditionSpace, results: pd.DataFrame, goal: Goal) -> dict[int, float]:
-    """The scientist's rows, as condition index -> measured outcome.
+def group_results(
+    space: ConditionSpace, results: pd.DataFrame, goal: Goal
+) -> dict[int, list[float]]:
+    """The scientist's rows, as condition index -> every measurement of it.
 
-    Replicates are averaged rather than overwritten: a repeated condition is a
-    measurement of the same thing, and keeping only the last row would quietly drop
-    the replicate that made the mean trustworthy.
+    Replicates are kept apart here and averaged by ``match_results``: a repeated
+    condition is a measurement of the same thing, and keeping only the last row would
+    quietly drop the replicate that made the mean trustworthy. Their spread is the
+    only measurement of assay noise this package ever gets from real data, so it is
+    carried out of here rather than discarded with the grouping.
     """
     names = [v.name for v in space.variables]
     missing = [c for c in [*names, goal.name] if c not in results.columns]
@@ -190,7 +194,32 @@ def match_results(space: ConditionSpace, results: pd.DataFrame, goal: Goal) -> d
         if key not in pool:  # cannot happen once snapping and levels are checked
             raise ValueError(f"condition {key} is not in the declared condition space")
         found.setdefault(pool[key], []).append(float(value))
-    return {i: float(np.mean(vals)) for i, vals in found.items()}
+    return found
+
+
+def match_results(space: ConditionSpace, results: pd.DataFrame, goal: Goal) -> dict[int, float]:
+    """Condition index -> measured outcome, replicates averaged."""
+    return {i: float(np.mean(v)) for i, v in group_results(space, results, goal).items()}
+
+
+def replicate_spread(grouped: dict[int, list[float]]) -> dict | None:
+    """Pooled within-condition sd: the bar a round-to-round gain has to clear.
+
+    Nothing else in the package measures it. The GP's error bars are the *model's*
+    uncertainty about a condition it has never run; this is the assay's uncertainty
+    about one it has run twice, and a gain smaller than it is not a result. Returns
+    None when no condition was run twice, because an invented spread is worse than an
+    absent one.
+    """
+    ss = sum(float(np.sum((np.asarray(v) - np.mean(v)) ** 2)) for v in grouped.values())
+    df = sum(len(v) - 1 for v in grouped.values())
+    if df < 1:
+        return None
+    return {
+        "sd": round(float(np.sqrt(ss / df)), 4),
+        "conditions": sum(1 for v in grouped.values() if len(v) > 1),
+        "measurements": sum(len(v) for v in grouped.values() if len(v) > 1),
+    }
 
 
 # -- a run ------------------------------------------------------------------
@@ -204,6 +233,7 @@ class Run:
     title: str = ""
     description: str = ""
     replicates: int = 0  # how many entered rows were repeats of the same condition
+    spread: dict | None = None  # pooled sd of those repeats, from replicate_spread
     _last: Suggestion | None = field(default=None, repr=False)
 
     @property
@@ -255,6 +285,14 @@ class Run:
             f"Entered: {self.n_observed} experiments"
             + (f" ({self.replicates} of them replicates, averaged)" if self.replicates else "")
         )
+        if self.spread:
+            lines.append(
+                f"Replicate spread: +/- {self.spread['sd']:g}{unit} "
+                f"({self.spread['measurements']} measurements of "
+                f"{self.spread['conditions']} condition"
+                f"{'' if self.spread['conditions'] == 1 else 's'}). A round-to-round gain "
+                "smaller than that is not distinguishable from the assay."
+            )
         best = ", ".join(f"{k}={v}" for k, v in (self.best_condition or {}).items())
         lines.append(f"Best so far: {self.best_value:g}{unit} at {best}")
 
@@ -323,15 +361,17 @@ def load_run(
         seed=seed,
     )
 
-    n_rows, replicates = 0, 0
+    n_rows, replicates, spread = 0, 0, None
     if results is not None:
         df = (
             results
             if isinstance(results, pd.DataFrame)
             else pd.read_csv(results)
         )
-        measured = match_results(space, df, goal)
+        grouped = group_results(space, df, goal)
+        measured = {i: float(np.mean(v)) for i, v in grouped.items()}
         n_rows, replicates = len(df), len(df) - len(measured)
+        spread = replicate_spread(grouped)
         if measured:
             idx = np.array(sorted(measured), dtype=int)
             # Negated for a minimised goal: the loop maximises, and this is the only
@@ -346,6 +386,7 @@ def load_run(
         title=spec.get("title", ""),
         description=spec.get("description", ""),
         replicates=replicates,
+        spread=spread,
     )
 
 
@@ -424,6 +465,7 @@ def rebuild(state: dict) -> Run:
     so it stays out of the observed set and spends no budget.
     """
     run = load_run(state["spec"], None)
+    run.spread = state.get("spread")  # the pasted replicates are averaged into round 1
     for stored in state["rounds"]:
         results = stored.get("results")
         if results is None:

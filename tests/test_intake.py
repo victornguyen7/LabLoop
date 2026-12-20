@@ -111,6 +111,14 @@ def test_replicates_are_averaged_not_overwritten():
     assert len(found) == 1
     assert next(iter(found.values())) == pytest.approx(60.0)
 
+    # ...and their spread survives the averaging, because it is the only measurement
+    # of assay noise there is: a round-to-round gain under it is not a result.
+    run = load_run(RUN, df)
+    assert run.spread["sd"] == pytest.approx(10.0)  # sd of 50, 60, 70
+    assert run.spread["conditions"] == 1
+    assert run.spread["measurements"] == 3
+    assert load_run(RUN, RESULTS).spread is None  # nothing run twice
+
 
 # -- the goal ---------------------------------------------------------------
 def test_direction_must_be_one_of_two_things():

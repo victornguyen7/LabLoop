@@ -169,6 +169,10 @@ export type LiveRun = {
   experimentsUsed: number;
   roundsEntered: number;
   best: { condition: Record<string, string>; value: number; experiments: number } | null;
+  /** Pooled sd of conditions you entered more than once. Null if none were. */
+  spread: { sd: number; conditions: number; measurements: number } | null;
+  /** What the last entered round added to the best so far. */
+  lastGain: number | null;
   goalReached: boolean;
   report: string;
 };

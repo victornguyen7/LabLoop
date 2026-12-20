@@ -259,6 +259,7 @@ export function BenchView() {
               </div>
             </div>
           </div>
+          <Gain run={run} unit={unit} />
         </Card>
       )}
 
@@ -378,5 +379,49 @@ export function BenchView() {
         </pre>
       </Card>
     </div>
+  );
+}
+
+/* Is the gain real? The GP's error bars are the model's uncertainty about a condition
+ * it has never run; this is the assay's uncertainty about one that was run twice. A
+ * gain smaller than that spread is not a result, and saying so is the whole point --
+ * keeping the best *measured* well selects for lucky error as well as real quality
+ * (see the noise study on /compare). */
+
+function Gain({ run, unit }: { run: LiveRun; unit: string }) {
+  if (run.lastGain === null) return null;
+  const sd = run.spread?.sd ?? null;
+  const real = sd !== null && run.lastGain > sd;
+
+  return (
+    <p className="label label-muted mt-4 border-t border-line-2 pt-3 normal-case tracking-normal">
+      Last round gained{" "}
+      <span className="font-mono text-ink tnum">
+        {fmt(run.lastGain, 2)}
+        {unit}
+      </span>
+      {sd === null ? (
+        <>
+          , and no condition has been entered twice, so there is no replicate spread to
+          judge it against. Re-run one condition a few times and enter those rows to
+          measure it.
+        </>
+      ) : (
+        <>
+          , against a replicate spread of{" "}
+          <span className="font-mono text-ink tnum">
+            ±{fmt(sd, 2)}
+            {unit}
+          </span>{" "}
+          ({run.spread?.measurements} measurements of {run.spread?.conditions}{" "}
+          {run.spread?.conditions === 1 ? "condition" : "conditions"}).{" "}
+          <span className={real ? "text-ink" : "text-flag"}>
+            {real
+              ? "Bigger than the assay's own noise, so it is a real gain."
+              : "Smaller than the assay's own noise — not distinguishable from a re-run of the same condition."}
+          </span>
+        </>
+      )}
+    </p>
   );
 }
